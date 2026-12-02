@@ -2,7 +2,7 @@
  *
  * Public API of this function (everything the browser can ever see):
  *   GET  ?type=status                      capabilities (booleans only)
- *   GET  ?type=domain&q=example.com        domain exposure model
+ *   GET  ?type=domain&q=example.com        domain exposure model (accounts, sites, health)
  *   GET  ?type=email&q=name@example.com    email lookup
  *   GET  ?type=username|ip|keyword&q=...   investigation modes   (protected)
  *   GET  ?type=portfolio&q=a.com,b.com     multi-domain comparison (protected)
@@ -16,11 +16,14 @@
  *   AI_API_BASE      https base URL of an OpenAI-compatible AI service
  *   AI_API_KEY       key for that service
  *   AI_MODEL         model identifier
- *   EXPOSURE_ACCESS_CODE  optional; protects every call and unlocks the protected modes
+ *   EXPOSURE_ACCESS_CODE  optional; protects every call, unlocks the protected modes
+ *                         and reveals full employee account names
  *
  * Privacy rules enforced here:
- *   - passwords and cookie values are never returned
- *   - usernames, IPs and computer names are masked
+ *   - passwords and cookie values are NEVER returned; only a strength analysis
+ *     (length, strength tier, reuse count) is computed on the server
+ *   - customer usernames, IPs and computer names are always masked
+ *   - full employee account names are returned only with protected access
  *   - upstream messages, URLs, status codes and provider names are never forwarded;
  *     technical detail goes to the private function logs only
  */
@@ -28,13 +31,13 @@
 const crypto = require('crypto');
 const net = require('net');
 
-const UA = 'rochacrypt-exposure/3.0';
+const UA = 'rochacrypt-exposure/5.0';
 const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const EMAIL_RE = /^(?=.{6,254}$)[^\s@<>"']{1,64}@([a-z0-9-]+\.)+[a-z]{2,63}$/i;
 const USER_RE = /^[^\s<>"'`\\|;@]{3,64}$/;
 const KEYWORD_RE = /^[a-z0-9][a-z0-9._-]{1,38}[a-z0-9]$/i;
 const LANGS = { english: 'English', en: 'English', 'português': 'Brazilian Portuguese', portugues: 'Brazilian Portuguese', pt: 'Brazilian Portuguese', 'español': 'Spanish', espanol: 'Spanish', es: 'Spanish' };
-const KINDS = ['executive', 'technical', 'playbook', 'ask'];
+const KINDS = ['health', 'executive', 'technical', 'playbook', 'ask'];
 const MAX_PORTFOLIO = 25;
 
 /* ---------- config ---------- */
@@ -58,6 +61,7 @@ const hostOf = u => { try { return new URL(u).hostname.toLowerCase(); } catch (_
 const toIso = d => { const t = Date.parse(d); return Number.isNaN(t) ? null : new Date(t).toISOString(); };
 const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
 const bump = (map, k, by) => { if (k) map.set(k, (map.get(k) || 0) + (by || 1)); };
+const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 
 function safeEqual(a, b) {
   const A = Buffer.from(String(a)), B = Buffer.from(String(b));
@@ -128,6 +132,154 @@ const basic = (c, path, ms) => fetchJson(c.free + path, { headers: { Accept: 'ap
 class PublicError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
 /* ============================================================
+   PASSWORD ANALYSIS (server only; plaintext never leaves this function)
+   ============================================================ */
+const COMMON_PW = new Set(['123456', '12345678', '123456789', '1234567890', '12345', '1234', '654321', '102030', '147258', '159753', 'password', 'password1', 'passw0rd', 'p@ssw0rd', 'senha', 'senha123', 'qwerty', 'qwerty123', 'abc123', 'abcd1234', '111111', '000000', '123123', 'admin', 'admin123', 'letmein', 'welcome', 'welcome1', 'iloveyou', 'monkey', 'dragon', 'master', 'login', '123qwe', '1q2w3e', '1q2w3e4r', 'q1w2e3r4', 'qazwsx', 'zaq12wsx', 'mudar123', 'mudar@123', 'trocar123', 'brasil', 'brasil123', 'teste', 'teste123']);
+const domainLabels = d => String(d).toLowerCase().split('.').filter(l => l.length >= 4 && !['com', 'net', 'org', 'edu', 'gov'].includes(l));
+function analyzePw(pw, labels) {
+  const s = String(pw == null ? '' : pw), len = s.length;
+  if (!len) return null;
+  const lower = s.toLowerCase();
+  const classes = (/[a-z]/.test(s) ? 1 : 0) + (/[A-Z]/.test(s) ? 1 : 0) + (/\d/.test(s) ? 1 : 0) + (/[^A-Za-z0-9]/.test(s) ? 1 : 0);
+  const flags = [];
+  if (len < 8) flags.push('short');
+  if (COMMON_PW.has(lower)) flags.push('common');
+  if (labels.some(l => lower.includes(l))) flags.push('company-name');
+  if (/^\d+$/.test(s)) flags.push('digits-only');
+  if (/(?:0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/.test(lower)) flags.push('sequence');
+  if (/(.)\1{3,}/.test(s)) flags.push('repeats');
+  if (/(?:19|20)\d{2}$/.test(s) && len <= 12) flags.push('year-suffix');
+  let tier;
+  if (flags.some(f => ['common', 'short', 'digits-only', 'company-name', 'year-suffix'].includes(f)) || classes <= 1) tier = 'weak';
+  else if (len >= 12 && classes >= 3 && !flags.includes('sequence') && !flags.includes('repeats')) tier = 'strong';
+  else tier = 'fair';
+  return { len, classes, tier, flags };
+}
+const PW_FLAG_TEXT = { short: 'too short', common: 'very common password', 'company-name': 'contains the company name', 'digits-only': 'digits only', sequence: 'predictable sequence', repeats: 'repeated characters', 'year-suffix': 'ends with a year' };
+
+/* ============================================================
+   ACCOUNTS (who leaked, how bad, what to do)
+   ============================================================ */
+const PRIO_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
+const priorityOf = sc => (sc >= 75 ? 'critical' : sc >= 55 ? 'high' : sc >= 35 ? 'medium' : 'low');
+const ACTION_TEXT = {
+  employee: {
+    critical: 'Reset the password and revoke all sessions today. Isolate and reimage the infected device, then review sign-in logs for the last 30 days.',
+    high: 'Reset the password and revoke sessions within 72 hours. Confirm MFA is enforced.',
+    medium: 'Reset the password within 30 days and confirm MFA is enabled.',
+    low: 'Include in the next password rotation and keep monitoring.'
+  },
+  user: {
+    critical: 'Force a password reset, notify the user and enable credential-stuffing protection.',
+    high: 'Force a password reset and notify the user.',
+    medium: 'Recommend a password reset at the next login.',
+    low: 'Keep monitoring.'
+  }
+};
+
+function buildAccounts(list, domain) {
+  const labels = domainLabels(domain), now = Date.now();
+  const emp = new Map(), usr = new Map(), pwUse = new Map(), siteAcc = new Map();
+  const matchesDomain = h => { h = String(h || '').toLowerCase().replace(/^\./, ''); return h === domain || h.endsWith('.' + domain); };
+
+  list.forEach((s, idx) => {
+    const t = Date.parse(s.date_compromised), iso = Number.isNaN(t) ? null : new Date(t).toISOString();
+    const ck = Array.isArray(s.employee_session_cookies) ? s.employee_session_cookies : [];
+    const session = ck.some(c => !c || typeof c !== 'object' || !(c.domain || c.host || c.hostname) || matchesDomain(c.domain || c.host || c.hostname));
+    (Array.isArray(s.credentials) ? s.credentials : []).forEach(c => {
+      if (!c || !c.username) return;
+      const uname = String(c.username).trim(); if (!uname) return;
+      const at = uname.lastIndexOf('@');
+      const isEmp = c.type === 'employee' || (at > 0 && matchesDomain(uname.slice(at + 1)));
+      const map = isEmp ? emp : usr, key = uname.toLowerCase();
+      let a = map.get(key);
+      if (!a) {
+        a = { id: sha(domain + ':' + key).slice(0, 10), user: clamp(uname, 120), masked: maskUser(uname), type: isEmp ? 'employee' : 'user', inf: new Set(), credentials: 0, sites: new Map(), tags: new Set(), first: null, last: null, session: false, plain: false, pw: [], hashes: new Set() };
+        map.set(key, a);
+      }
+      a.inf.add(idx); a.credentials++;
+      const host = (hostOf(c.url) || clamp(c.domain, 120)).toLowerCase();
+      if (host) {
+        a.sites.set(host, (a.sites.get(host) || 0) + 1);
+        if (isEmp) { let ss = siteAcc.get(host); if (!ss) { ss = new Set(); siteAcc.set(host, ss); } ss.add(a.id); }
+      }
+      const tg = tagUrl(c.url); if (tg) a.tags.add(tg);
+      if (/^(http|ftp):\/\//i.test(String(c.url || ''))) a.plain = true;
+      if (iso) { if (!a.first || iso < a.first) a.first = iso; if (!a.last || iso > a.last) a.last = iso; }
+      if (isEmp && session) a.session = true;
+      if (c.password) {
+        const an = analyzePw(c.password, labels); if (an) a.pw.push(an);
+        const h = sha(c.password); a.hashes.add(h);
+        let set = pwUse.get(h); if (!set) { set = new Set(); pwUse.set(h, set); } set.add(a.type + ':' + key);
+      }
+    });
+  });
+
+  const rank = { weak: 0, fair: 1, strong: 2 };
+  const fin = a => {
+    const days = a.last ? Math.floor((now - Date.parse(a.last)) / 864e5) : null;
+    let reuse = 0; a.hashes.forEach(h => { const n = (pwUse.get(h) || new Set()).size - 1; if (n > reuse) reuse = n; });
+    const worst = a.pw.length ? a.pw.reduce((w, x) => (rank[x.tier] < rank[w.tier] ? x : w)) : null;
+    const flags = [...new Set(a.pw.flatMap(x => x.flags))].slice(0, 5);
+    const R = []; let sc = a.type === 'employee' ? 30 : 20;
+    if (days !== null) {
+      if (days <= 30) { sc += a.type === 'employee' ? 25 : 20; R.push('Compromised in the last 30 days'); }
+      else if (days <= 90) { sc += a.type === 'employee' ? 15 : 12; R.push('Compromised in the last 90 days'); }
+      else if (days <= 365) { sc += a.type === 'employee' ? 8 : 6; R.push('Compromised in the last 12 months'); }
+      else R.push('Older compromise (' + Math.floor(days / 365) + '+ year(s) ago)');
+    }
+    if (a.session) { sc += 15; R.push('Active session cookies were stolen, which can bypass MFA'); }
+    const sens = [...a.tags].filter(t => CRIT.has(t));
+    if (sens.length) { sc += a.type === 'employee' ? 15 : 8; R.push('Sensitive access: ' + sens.join(', ')); }
+    if (worst && worst.tier === 'weak') { sc += 10; R.push('Weak password (' + (flags.map(f => PW_FLAG_TEXT[f]).filter(Boolean).slice(0, 2).join(', ') || 'low complexity') + ')'); }
+    if (reuse > 0) { sc += a.type === 'employee' ? 10 : 5; R.push('Same password used by ' + reuse + ' other account(s)'); }
+    if (a.inf.size >= 2) { sc += 5; R.push('Found in ' + a.inf.size + ' separate infections'); }
+    if (a.plain) { sc += 5; R.push('Used over an unencrypted protocol (HTTP / FTP)'); }
+    sc = Math.min(100, sc);
+    const priority = priorityOf(sc);
+    return {
+      id: a.id, user: a.user, masked: a.masked, type: a.type, infections: a.inf.size, credentials: a.credentials,
+      siteCount: a.sites.size, sites: [...a.sites.entries()].sort((x, y) => y[1] - x[1]).slice(0, 6).map(([host, count]) => ({ host, count })),
+      tags: [...a.tags], firstSeen: a.first, lastSeen: a.last, days, session: a.session, plain: a.plain,
+      password: { exposed: a.pw.length > 0, len: worst ? worst.len : null, tier: worst ? worst.tier : null, flags, reusedBy: reuse },
+      score: sc, priority, reasons: R, action: ACTION_TEXT[a.type][priority]
+    };
+  };
+  const sort = (x, y) => y.score - x.score || String(y.lastSeen || '').localeCompare(String(x.lastSeen || ''));
+  const E = [...emp.values()].map(fin).sort(sort), U = [...usr.values()].map(fin).sort(sort);
+  const sumOf = arr => {
+    const s = { total: arr.length, critical: 0, high: 0, medium: 0, low: 0, weak: 0, reused: 0, weakOrReused: 0, session: 0, passwordsExposed: 0 };
+    arr.forEach(a => { s[a.priority]++; const w = a.password.tier === 'weak', r = a.password.reusedBy > 0; if (w) s.weak++; if (r) s.reused++; if (w || r) s.weakOrReused++; if (a.session) s.session++; if (a.password.exposed) s.passwordsExposed++; });
+    return s;
+  };
+  return {
+    accounts: { employees: E.slice(0, 300), users: U.slice(0, 200), summary: { employees: sumOf(E), users: sumOf(U), truncated: { employees: E.length > 300, users: U.length > 200 } } },
+    siteAccounts: siteAcc
+  };
+}
+
+/* sites that leaked (by host), from the full URL counts */
+function buildSites(empUrls, usrUrls, assets, siteAcc) {
+  const m = new Map();
+  const add = (list, kind) => (list || []).forEach(x => {
+    const h = hostOf(x.url) || String(x.url).replace(/^[a-z]+:\/\//i, '').split('/')[0].toLowerCase();
+    if (!h) return;
+    const e = m.get(h) || { host: h, employeeHits: 0, userHits: 0, urls: [], tags: new Set() };
+    if (kind === 'employee') e.employeeHits += x.occurrence; else e.userHits += x.occurrence;
+    e.urls.push({ url: x.url, hits: x.occurrence, kind }); if (x.tag) e.tags.add(x.tag);
+    m.set(h, e);
+  });
+  add(empUrls, 'employee'); add(usrUrls, 'user');
+  const lastBy = new Map();
+  (assets || []).forEach(a => { const h = hostOf(a.url); if (h && a.lastUploaded && (!lastBy.get(h) || a.lastUploaded > lastBy.get(h))) lastBy.set(h, a.lastUploaded); });
+  return [...m.values()].map(e => ({
+    host: e.host, employeeHits: e.employeeHits, userHits: e.userHits, hits: e.employeeHits + e.userHits,
+    urlCount: e.urls.length, urls: e.urls.sort((a, b) => b.hits - a.hits).slice(0, 6), tags: [...e.tags],
+    sensitive: [...e.tags].some(t => CRIT.has(t)), accounts: siteAcc && siteAcc.get(e.host) ? siteAcc.get(e.host).size : 0, lastSeen: lastBy.get(e.host) || null
+  })).sort((a, b) => b.hits - a.hits).slice(0, 150);
+}
+
+/* ============================================================
    DOMAIN MODEL
    ============================================================ */
 function aggStealers(list) {
@@ -161,8 +313,7 @@ function aggStealers(list) {
     const creds = Array.isArray(s.credentials) ? s.credentials : [];
     let empC = 0, cliC = 0;
     creds.forEach(c => {
-      const ty = c && c.type;
-      if (ty === 'employee') {
+      if (c && c.type === 'employee') {
         empC++;
         if (c.username) {
           const k = String(c.username).toLowerCase(), e = acc.get(k) || { masked: maskUser(c.username), count: 0, last: null };
@@ -229,6 +380,11 @@ function computeScore(M) {
     if (M.infections.cookiesTotal > 0) add('Employee session cookies stolen', 10, M.infections.cookiesTotal + ' cookie(s) on ' + M.infections.machinesWithCookies + ' machine(s) in the sample');
   } else partial = true;
 
+  if (M.accounts) {
+    const w = M.accounts.summary.employees.weakOrReused;
+    add('Weak or reused employee passwords', w >= 3 ? 10 : w >= 1 ? 5 : 0, w + ' employee account(s) in the sample');
+  }
+
   const tp = (M.thirdPartyDomains || []).length || M.counts.thirdParties || 0;
   add('Third-party services used from infected machines', tp >= 10 ? 8 : tp >= 1 ? 4 : 0, tp + ' external service(s)');
 
@@ -236,7 +392,24 @@ function computeScore(M) {
   add('Compromised users / clients', u >= 1000 ? 12 : u >= 100 ? 8 : u >= 1 ? 4 : 0, u + ' user credential(s) found');
 
   const value = Math.min(100, f.reduce((a, x) => a + x.points, 0));
-  return { value, level: levelOf(value), factors: f, partial, method: 'Heuristic score (0-100) from employee exposure, recency, sensitive access points, stolen session cookies, third-party exposure and user exposure.' };
+  return { value, level: levelOf(value), factors: f, partial, method: 'Heuristic score (0-100) from employee exposure, recency, sensitive access points, stolen session cookies, password quality, third-party exposure and user exposure.' };
+}
+
+const HEALTH_LABEL = { healthy: 'Healthy', attention: 'Needs attention', at_risk: 'At risk' };
+function computeHealth(M) {
+  const A = M.accounts ? M.accounts.summary.employees : null;
+  const crit = A ? A.critical : 0, high = A ? A.high : 0;
+  let status;
+  if (!M.counts.total) status = 'healthy';
+  else if (M.score.level === 'critical' || M.score.level === 'high' || crit > 0) status = 'at_risk';
+  else if (M.score.level === 'medium' || high > 0) status = 'attention';
+  else status = 'healthy';
+  const p = [];
+  if (M.counts.employees) p.push(M.counts.employees + ' employee account(s) exposed');
+  if (A && crit + high) p.push(crit + high + ' need action now');
+  if (M.infections && M.infections.cookiesTotal) p.push('stolen sessions detected');
+  if (M.counts.users) p.push(M.counts.users + ' customer account(s) exposed');
+  return { status, label: HEALTH_LABEL[status], reason: p.length ? p.join('; ') + '.' : 'No exposure found in the available data.' };
 }
 
 /* rule-based action plan (deterministic, no AI) */
@@ -244,16 +417,19 @@ function computeActions(M) {
   const A = [], I = M.infections, c = M.counts;
   const add = (priority, title, why, evidence) => A.push({ id: 'a' + (A.length + 1), priority, title, why, evidence: evidence || '' });
   const emp = c.employees || 0, usr = c.users || 0;
+  const S = M.accounts ? M.accounts.summary.employees : null;
   const lastE = (M.overview && M.overview.lastEmployeeCompromised) || (I && I.lastEmployeeCompromise) || null;
   const days = lastE ? Math.floor((Date.now() - Date.parse(lastE)) / 864e5) : null;
   const empUrls = [].concat(M.urls.employees || [], (M.assets || []).filter(a => a.type === 'employee'));
 
+  if (S && S.critical + S.high > 0) add('immediate', 'Contact the owners of the ' + (S.critical + S.high) + ' critical / high priority accounts and reset their passwords today', 'These accounts combine recent compromise with stolen sessions, sensitive access or weak passwords. The Accounts tab lists them.', S.critical + ' critical, ' + S.high + ' high');
   if (emp > 0) add('immediate', 'Reset the passwords of the exposed employee accounts and force sign-out everywhere', 'Credentials typed on an infected machine are in criminal hands and are used for account takeover.', emp + ' employee credential(s) found');
   if (I && I.cookiesTotal > 0) add('immediate', 'Revoke active sessions and tokens (SSO, webmail, VPN, SaaS)', 'Stolen session cookies can bypass multi-factor authentication until the session is revoked.', I.cookiesTotal + ' session cookie(s) in the sample');
   if (emp > 0 && days !== null && days <= 90) add('immediate', 'Identify and isolate the infected devices, then investigate and reimage them', 'The infection is recent, so the malware may still be running and harvesting new data.', 'Last employee compromise ' + days + ' day(s) ago');
 
   const crit = [...new Set(empUrls.filter(u => CRIT.has(u.tag)).map(u => u.tag))];
   if (crit.length) add('short', 'Enforce phishing-resistant MFA and restrict access to: ' + crit.join(', '), 'These are the entry points attackers try first with stolen credentials.', crit.length + ' sensitive access point type(s) exposed');
+  if (S && S.weakOrReused > 0) add('short', 'Replace weak or reused passwords on ' + S.weakOrReused + ' employee account(s) and block common passwords', 'Weak or shared passwords make stolen credentials work on other systems.', S.weak + ' weak, ' + S.reused + ' reused');
   const plain = [...new Set(empUrls.filter(u => /^(http|ftp):\/\//i.test(u.url)).map(u => u.url))];
   if (plain.length) add('short', 'Retire plaintext services (HTTP / FTP) or move them behind TLS / SFTP', 'Credentials sent over plaintext protocols can be intercepted and are easier to harvest.', plain.length + ' plaintext URL(s)');
   const tp = (M.thirdPartyDomains || []).slice(0, 3).map(t => t.domain);
@@ -305,6 +481,9 @@ function buildDomainModel(domain, p) {
     stealersInDataset: free && free.totalStealers != null ? num(free.totalStealers) : null
   };
 
+  let accounts = null, siteAcc = null;
+  if (st) { const r = buildAccounts(st.list, domain); accounts = r.accounts; siteAcc = r.siteAccounts; }
+
   const M = {
     domain,
     coverage: { basic: !!free, summary: !!ov, thirdParty: !!as, assets: !!di, infections: !!st },
@@ -313,11 +492,24 @@ function buildDomainModel(domain, p) {
     thirdPartyDomains,
     assets, assetsTotal: discList.length, assetsHasMore: !!(di && di.hasMore),
     infections: st ? Object.assign(aggStealers(st.list), { hasMore: !!st.hasMore }) : null,
+    accounts,
+    sites: buildSites(empUrls, usrUrls, assets, siteAcc),
     notes: p.notes || [], generatedAt: new Date().toISOString()
   };
   M.score = computeScore(M);
+  M.health = computeHealth(M);
   M.actions = computeActions(M);
   return M;
+}
+
+/* what the browser receives: full employee names only with protected access */
+function viewModel(M, reveal) {
+  const v = JSON.parse(JSON.stringify(M));
+  if (v.accounts) {
+    ['employees', 'users'].forEach(t => v.accounts[t].forEach(a => { a.user = (t === 'employees' && reveal) ? a.user : a.masked; delete a.masked; }));
+    v.accounts.revealed = !!reveal;
+  }
+  return v;
 }
 
 async function collectDomain(domain, c) {
@@ -341,7 +533,7 @@ async function collectDomain(domain, c) {
     if (s1.ok && s1.data && Array.isArray(s1.data.data)) {
       deepOk = true;
       let list = s1.data.data.slice(), cursor = s1.data.nextCursor, pages = 1;
-      while (cursor && pages < 3 && Date.now() - started < 9000) {
+      while (cursor && pages < 4 && Date.now() - started < 9000) {
         const nx = await intel(c, '/search-by-domain', { domains: [domain], sort_by: 'date_compromised', sort_direction: 'desc', cursor }, 6000);
         if (!(nx.ok && nx.data && Array.isArray(nx.data.data))) break;
         list = list.concat(nx.data.data); cursor = nx.data.nextCursor; pages++;
@@ -369,7 +561,7 @@ async function getDomainModel(domain, c) {
   const hit = CACHE.get(domain);
   if (hit && Date.now() - hit.t < CACHE_TTL) return hit.m;
   const m = await collectDomain(domain, c);
-  if (CACHE.size > 200) CACHE.clear();
+  if (CACHE.size > 100) CACHE.clear();
   CACHE.set(domain, { t: Date.now(), m });
   return m;
 }
@@ -404,6 +596,13 @@ function normalizeBasicEmail(d) {
   return { infections, totalInfections: list.length, hasMore: false, limited: true };
 }
 
+function parseIpQuery(q) {
+  q = String(q || '').trim();
+  const m = /^(.+)\/(\d{1,3})$/.exec(q);
+  if (m) { const p = Number(m[2]); return net.isIPv4(m[1]) && p >= 21 && p <= 32 ? { cidr: q } : null; }
+  return net.isIP(q) ? { ips: [q] } : null;
+}
+
 async function lookup(kind, q, c, send, res) {
   const fetchedAt = new Date().toISOString();
   res.setHeader('Cache-Control', 'no-store');
@@ -412,7 +611,7 @@ async function lookup(kind, q, c, send, res) {
     let body, path;
     if (kind === 'email') { path = '/search-by-login/emails'; body = { logins: [q], sort_by: 'date_compromised', sort_direction: 'desc' }; }
     else if (kind === 'username') { path = '/search-by-login/usernames'; body = { logins: [q], sort_by: 'date_compromised', sort_direction: 'desc' }; }
-    else { const ipq = parseIpQuery(q); path = '/search-by-ip'; body = Object.assign({ sort_by: 'date_compromised', sort_direction: 'desc' }, ipq); }
+    else { path = '/search-by-ip'; body = Object.assign({ sort_by: 'date_compromised', sort_direction: 'desc' }, parseIpQuery(q)); }
     const r = await intel(c, path, body, 7000);
     if (r.ok && r.data && Array.isArray(r.data.data)) return send(200, { type: kind, query: q, fetchedAt, result: normalizeInfections(r.data) });
     log('lookup_failed', { kind, status: r.status, reason: r.error || null });
@@ -432,13 +631,6 @@ async function lookup(kind, q, c, send, res) {
     return send(200, { type: 'email', query: q, fetchedAt, result: Object.assign(normalizeBasicEmail(r.data), { note: 'Basic mode: the affected sites and accounts are not available on this deployment.' }) });
   }
   return send(503, { error: 'The intelligence service is not configured on this deployment.' });
-}
-
-function parseIpQuery(q) {
-  q = String(q || '').trim();
-  const m = /^(.+)\/(\d{1,3})$/.exec(q);
-  if (m) { const p = Number(m[2]); return net.isIPv4(m[1]) && p >= 21 && p <= 32 ? { cidr: q } : null; }
-  return net.isIP(q) ? { ips: [q] } : null;
 }
 
 /* ============================================================
@@ -487,26 +679,30 @@ async function portfolio(list, c, send, res) {
    ============================================================ */
 function buildFacts(M) {
   const u = (arr, n) => (arr || []).slice(0, n).map(x => ({ url: clamp(x.url, 160), hits: x.occurrence, tag: x.tag || undefined }));
-  const inf = M.infections;
+  const inf = M.infections, A = M.accounts;
   return {
     domain: M.domain,
+    client_health: { status: M.health.status, reason: M.health.reason },
     data_coverage: M.coverage,
     notes: (M.notes || []).map(n => clamp(n, 200)),
     counts: M.counts,
     summary: M.overview,
     heuristic_score: { value: M.score.value, level: M.score.level, partial: M.score.partial, factors: M.score.factors.map(f => ({ label: f.label, points: f.points, detail: clamp(f.detail, 160) })) },
+    account_priorities: A ? {
+      employees: A.summary.employees, customers_summary: { total: A.summary.users.total, weak: A.summary.users.weak, reused: A.summary.users.reused },
+      top_employee_accounts_masked: A.employees.slice(0, 8).map(a => ({ account: a.masked, priority: a.priority, password: a.password.exposed ? (a.password.tier || 'exposed') : 'unknown', reused: a.password.reusedBy > 0, session_stolen: a.session, reasons: a.reasons.slice(0, 3) }))
+    } : null,
+    top_leaked_sites: (M.sites || []).slice(0, 10).map(s => ({ site: s.host, employee_hits: s.employeeHits, user_hits: s.userHits, tags: s.tags })),
     planned_actions: M.actions.map(a => ({ priority: a.priority, action: a.title, evidence: a.evidence })),
     employee_login_urls: u(M.urls.employees, 15),
     user_login_urls: u(M.urls.users, 10),
     third_party_services_used_by_employees: (M.thirdPartyDomains || []).slice(0, 15).map(t => ({ domain: clamp(t.domain, 100), hits: t.occurrence, urls: t.urls })),
-    discovered_assets_top: (M.assets || []).slice(0, 15).map(a => ({ url: clamp(a.url, 160), type: a.type, hits: a.occurrence, tag: a.tag || undefined })),
     infection_sample: inf ? {
       sample_size: inf.sampled, more_exist: inf.hasMore, first_seen: inf.firstSeen, last_seen: inf.lastSeen,
       last_employee_compromise: inf.lastEmployeeCompromise, recent: inf.recent,
       stealer_families: inf.byFamily.slice(0, 6), operating_systems: inf.byOs.slice(0, 5), antivirus: inf.byAv.slice(0, 6),
       top_software: inf.software.slice(0, 10), monthly_timeline: inf.timeline.slice(-12),
-      employee_session_cookies: inf.cookiesTotal, machines_with_cookies: inf.machinesWithCookies, cookie_domains: inf.cookieDomains,
-      unique_employee_accounts_in_sample: inf.uniqueEmployeeAccounts, masked_employee_accounts: inf.employeeAccounts.slice(0, 10)
+      employee_session_cookies: inf.cookiesTotal, machines_with_cookies: inf.machinesWithCookies, cookie_domains: inf.cookieDomains
     } : null
   };
 }
@@ -522,6 +718,11 @@ const COMMON_RULES = [
   'Write in the language requested by the user. No preamble and no closing remarks. Output Markdown only.'
 ];
 const KIND_RULES = {
+  health: [
+    'Write a CLIENT HEALTH SUMMARY (about 180-240 words) for an account manager who will brief the customer.',
+    'Use exactly these sections (translate the titles): ## Health status (one line that starts with the status from client_health: Healthy, Needs attention or At risk, then a short reason) / ## Summary (3-4 plain-language sentences, no jargon, cite the numbers) / ## Top priorities (3 numbered items, concrete, based on account_priorities and planned_actions) / ## What to tell the customer (2 sentences).',
+    'Do not list individual accounts; refer to counts and categories only.'
+  ],
   executive: [
     'Write a SHORT executive brief (about 350-450 words) for non-technical leadership.',
     'Use exactly these sections (translate the titles): ## Executive summary (3 sentences, include the risk level) / ## Key numbers (Markdown table) / ## What matters most (3 bullets) / ## Decisions needed (3 bullets, each with an owner role and a deadline: 72h, 30 days or 90 days).'
@@ -541,7 +742,7 @@ const KIND_RULES = {
   ]
 };
 const systemPrompt = kind => COMMON_RULES.concat(KIND_RULES[kind] || KIND_RULES.executive).join('\n');
-const MAX_TOKENS = { executive: 900, technical: 2000, playbook: 2000, ask: 700 };
+const MAX_TOKENS = { health: 700, executive: 900, technical: 2000, playbook: 2000, ask: 700 };
 
 function makeThinkFilter() {
   let inThink = false, carry = '';
@@ -582,7 +783,7 @@ function readBody(req) {
 
 async function aiReport(req, res, send, ip, c) {
   if (!aiOn(c)) return send(503, { error: 'The AI analyst is not enabled on this deployment.' });
-  if (limited('rpt', ip, 60000, 6)) return send(429, { error: 'Too many AI requests. Please wait a minute and try again.' });
+  if (limited('rpt', ip, 60000, 10)) return send(429, { error: 'Too many AI requests. Please wait a minute and try again.' });
 
   const body = await readBody(req);
   const domain = String(body.domain || '').trim().toLowerCase();
@@ -664,8 +865,8 @@ module.exports = async function handler(req, res) {
   const ip = String(req.headers['x-vercel-forwarded-for'] || req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || (req.socket && req.socket.remoteAddress) || 'x').split(',')[0].trim();
   const given = req.headers['x-access-code'] || '';
   const authorised = !c.code || safeEqual(given, c.code);
+  const reveal = !!c.code && authorised;
 
-  /* capabilities: reveals nothing but booleans, and only after authorisation when protected */
   if (req.method === 'GET' && type === 'status') {
     res.setHeader('Cache-Control', 'no-store');
     if (c.code && !given) return send(200, { locked: true });
@@ -689,11 +890,11 @@ module.exports = async function handler(req, res) {
 
   if (req.method === 'POST' && type === 'report') return aiReport(req, res, send, ip, c);
   if (req.method !== 'GET') return send(405, { error: 'Method not allowed' });
-  if (limited('api', ip, 60000, 20)) return send(429, { error: 'Too many requests. Please wait a minute and try again.' });
+  if (limited('api', ip, 60000, 30)) return send(429, { error: 'Too many requests. Please wait a minute and try again.' });
 
   const q = (url.searchParams.get('q') || '').trim();
   const ADV = ['username', 'ip', 'keyword', 'portfolio'];
-  if (![ 'domain', 'email' ].concat(ADV).includes(type)) return send(400, { error: 'Invalid request.' });
+  if (!['domain', 'email'].concat(ADV).includes(type)) return send(400, { error: 'Invalid request.' });
   if (ADV.includes(type) && !c.code) return send(403, { error: 'This mode is not enabled on this deployment.' });
   if (ADV.includes(type) && !deepOn(c)) return send(503, { error: 'This mode needs detailed analysis, which is not enabled on this deployment.' });
 
@@ -702,7 +903,7 @@ module.exports = async function handler(req, res) {
       if (!DOMAIN_RE.test(q)) return send(400, { error: 'Please enter a valid domain, e.g. example.com' });
       const M = await getDomainModel(q.toLowerCase(), c);
       res.setHeader('Cache-Control', 'no-store');
-      return send(200, { type: 'domain', query: q.toLowerCase(), fetchedAt: new Date().toISOString(), result: M });
+      return send(200, { type: 'domain', query: q.toLowerCase(), fetchedAt: new Date().toISOString(), result: viewModel(M, reveal) });
     }
     if (type === 'email') {
       if (!EMAIL_RE.test(q)) return send(400, { error: 'Please enter a valid email address.' });
@@ -735,5 +936,5 @@ module.exports = async function handler(req, res) {
 /* exported for tests only */
 module.exports._test = {
   reset: () => { CACHE.clear(); HITS.clear(); },
-  buildDomainModel, aggStealers, computeScore, computeActions, tagUrl, makeThinkFilter, buildFacts, maskUser, maskIp, quickScore, parseIpQuery, systemPrompt
+  buildDomainModel, aggStealers, buildAccounts, analyzePw, computeScore, computeActions, computeHealth, viewModel, tagUrl, makeThinkFilter, buildFacts, maskUser, maskIp, quickScore, parseIpQuery, systemPrompt
 };
