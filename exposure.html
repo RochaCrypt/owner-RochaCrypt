@@ -20,6 +20,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:120px}
 body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
   padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+body.dw-open{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 18px 90px;position:relative;z-index:2}
@@ -94,7 +95,7 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5.6vw,48px);font-
 .lockrow .msg2{font-size:12.5px;color:#ff8a9b;margin-top:8px;min-height:16px}
 .err{color:#ff8a9b;font-size:14px;margin:14px 0 0}
 #out{margin-top:20px}#out:empty{display:none}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0b0f15;border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;z-index:90;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0b0f15;border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;z-index:120;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* loading */
@@ -131,6 +132,7 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5.6vw,48px);font-
 .more:hover{color:#fff;border-color:var(--red)}
 .ghost{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 .ghost:hover{border-color:var(--red)}.ghost:disabled{opacity:.5;cursor:default}
+.ghost.sm{padding:5px 10px;font-size:11.5px;border-radius:8px}
 .ghost.primary{background:var(--red);border-color:var(--red);color:#fff}.ghost.primary:hover{filter:brightness(1.08)}
 .ghost.on{border-color:var(--amber);color:#ffe3b0}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -141,6 +143,63 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5.6vw,48px);font-
 .tip:hover,.tip:focus{color:#fff;border-color:var(--red);outline:none}
 .tip:hover:after,.tip:focus:after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:230px;background:#0b0f15;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;color:var(--text);font:400 12px/1.45 Inter,sans-serif;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.55);text-align:left;white-space:normal}
 
+/* clickable data cards */
+[data-dr]{cursor:pointer}
+[data-dr]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.kpi[data-dr],.card.scorecard[data-dr],.hc[data-dr]{transition:transform .15s,border-color .15s,background .15s}
+.kpi[data-dr]:hover,.card.scorecard[data-dr]:hover,.hc[data-dr]:hover{border-color:var(--line2);transform:translateY(-2px);background:var(--elev)}
+.kpi[data-dr]:after,.card.scorecard[data-dr]:after{content:"\203A";position:absolute;right:10px;top:7px;font:400 20px/1 'Fira Code',monospace;color:var(--muted);opacity:0;transition:.15s}
+.kpi[data-dr]:hover:after,.kpi[data-dr]:focus-visible:after,.card.scorecard[data-dr]:hover:after,.card.scorecard[data-dr]:focus-visible:after{opacity:1;color:var(--red)}
+@media(hover:none){.kpi[data-dr]:after,.card.scorecard[data-dr]:after{opacity:.55}}
+.hb[data-dr]:hover .hl span,.factor[data-dr]:hover>span,.lg div[data-dr]:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.factor[data-dr]:hover{background:rgba(255,255,255,.02)}
+svg.tl rect[data-dr]:focus-visible{outline:none;stroke:#fff;stroke-width:1.5}
+svg.donut .ds[data-dr]{cursor:pointer}
+svg.donut .ds[data-dr]:hover{stroke-width:17}
+.cardhint{font-size:12px;color:var(--faint);margin:-6px 0 12px;display:flex;gap:6px;align-items:center}
+.cardhint b{color:var(--muted);font-weight:600}
+
+/* data drawer */
+.dwr{position:fixed;inset:0;z-index:100;display:none}
+.dwr.open{display:block}
+.dwr-bg{position:absolute;inset:0;background:rgba(3,4,6,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:dfade .18s ease}
+.dwr-panel{position:absolute;top:0;right:0;bottom:0;width:min(720px,100vw);background:var(--surface);border-left:1px solid var(--line2);box-shadow:-24px 0 60px rgba(0,0,0,.55);display:flex;flex-direction:column;animation:dslide .22s ease;outline:none}
+@keyframes dfade{from{opacity:0}to{opacity:1}}
+@keyframes dslide{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}
+.dwr-head{display:flex;gap:12px;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid var(--line);background:linear-gradient(165deg,var(--surface2),var(--surface))}
+.dwr-head .dt{flex:1;min-width:0}
+.dwr-head .ey{font:600 10.5px 'Fira Code',monospace;color:var(--red);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+.dwr-head h2{font:700 21px 'Space Grotesk',sans-serif;line-height:1.2;word-break:break-word}
+.dwr-head .ds2{font-size:12.5px;color:var(--muted);margin-top:3px;font-family:'Fira Code',monospace}
+.dwr-x{flex:0 0 auto;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--surface2);color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.dwr-x:hover{color:#fff;border-color:var(--red)}
+.dwr-body{overflow:auto;padding:16px 20px 30px;flex:1;-webkit-overflow-scrolling:touch}
+.dsrc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.srcchip{display:inline-flex;align-items:center;gap:6px;font:600 10.5px 'Fira Code',monospace;color:#c9f3dc;border:1px solid rgba(46,204,113,.4);background:rgba(46,204,113,.08);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.srcchip:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.srcchip.calc{color:#ffe3b0;border-color:rgba(255,176,46,.4);background:rgba(255,176,46,.08)}.srcchip.calc:before{background:var(--amber)}
+.dhow{font-size:13.5px;color:#d5dde6;margin:12px 0 4px;line-height:1.6}
+.dbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.dbar input{flex:1;min-width:180px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;font-family:'Fira Code',monospace}
+.dbar input:focus{border-color:var(--blue)}
+.dsec{margin-top:20px}
+.dsh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.dsh h3{font:700 14.5px 'Space Grotesk',sans-serif}
+.dsh h3 small{color:var(--faint);font:500 11.5px 'Fira Code',monospace;margin-left:6px}
+.dsh .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dnote{font-size:12px;color:var(--faint);margin:0 0 8px}
+.dtbw{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:460px}
+.dtbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.dtbl th{position:sticky;top:0;background:var(--surface2);z-index:1;font:600 10.5px 'Fira Code',monospace;text-transform:uppercase;letter-spacing:.4px;color:var(--faint);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dtbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:#d5dde6}
+.dtbl tr:last-child td{border-bottom:none}
+.dtbl td:first-child{font-family:'Fira Code',monospace;word-break:break-all}
+.dtbl td.num,.dtbl th.num{text-align:right;font-family:'Fira Code',monospace;white-space:nowrap}
+.dtbl td .meta{color:var(--faint);font:500 11px 'Fira Code',monospace;white-space:nowrap}.dtbl td:nth-child(n+2){min-width:70px}
+.dtbl tr.hid{display:none}
+.dfoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:600px){.dwr-panel{width:100vw}.dwr-head h2{font-size:18px}}
+
 /* dashboard */
 .dh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .dh h2{font-family:'Space Grotesk',sans-serif;font-size:24px;word-break:break-all}
@@ -148,7 +207,7 @@ h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5.6vw,48px);font-
 .dh .grow{flex:1;min-width:200px}
 .top{display:grid;grid-template-columns:260px 1fr;gap:14px;margin-bottom:16px}
 @media(max-width:860px){.top{grid-template-columns:1fr}}
-.scorecard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.scorecard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative}
 svg.ring{width:150px;height:150px}
 svg.ring .rt{fill:none;stroke:var(--line);stroke-width:10}
 svg.ring .rv{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .9s ease}
@@ -372,7 +431,7 @@ svg.sp polyline{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round
   <header class="hero">
     <div class="k">root@rochacrypt:~# ./exposure-radar --scan</div>
     <h1>Exposure Radar</h1>
-    <p class="hero-sub">Enter a domain and get a clear direction: which accounts leaked, which sites were hit, which ones the team must act on first, and an AI summary of the customer's health. Scan, compare, track and export a branded report.</p>
+    <p class="hero-sub">Enter a domain and get a clear direction: which accounts leaked, which sites were hit, which ones the team must act on first, and an AI summary of the customer's health. Click any card to see the data behind it.</p>
     <div class="caps" id="caps"></div>
   </header>
 
@@ -433,6 +492,14 @@ svg.sp polyline{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round
 
   <div id="out"></div>
 </main>
+
+<div class="dwr" id="dwr" aria-hidden="true">
+  <div class="dwr-bg" data-a="dclose"></div>
+  <aside class="dwr-panel" role="dialog" aria-modal="true" aria-labelledby="dwTitle" tabindex="-1">
+    <header class="dwr-head"><div class="dt"><div class="ey">Data behind this card</div><h2 id="dwTitle"></h2><div class="ds2" id="dwSub"></div></div><button class="dwr-x" id="dwX" type="button" data-a="dclose" aria-label="Close">&times;</button></header>
+    <div class="dwr-body" id="dwBody"></div>
+  </aside>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -455,8 +522,10 @@ const PRIO_L={critical:'Critical',high:'High',medium:'Medium',low:'Low'};
 const HEALTH_UI={healthy:{c:'#2ecc71',l:'Healthy',i:'\u2713'},attention:{c:'#ffb02e',l:'Needs attention',i:'!'},at_risk:{c:'#ff2e4c',l:'At risk',i:'!'}};
 const TIPS={employees:'Corporate accounts whose credentials were typed on an infected computer and stolen by malware.',users:'Customer or public accounts for your services found in the same stolen data.',third:'Credentials of your employees for external services (SaaS, code hosting and similar) taken from infected machines.',total:'Employees, users and third-party credentials found.',score:'Rochacrypt heuristic from 0 to 100, based on the factors listed in Overview. It is not an official rating.',cookies:'Session cookies let an attacker reuse a logged-in session, often bypassing MFA.',sample:'Detailed infection data covers a sample of the most recent infections.',last:'Most recent date an employee credential for this domain was stolen.',prio:'Priority combines how recent the leak is, stolen sessions, sensitive access, password quality and reuse.'};
 const tip=k=>`<span class="tip" tabindex="0" data-tip="${esc(TIPS[k]||'')}">?</span>`;
+/* attribute that makes any element open the "data behind this card" drawer */
+const dr=k=>` data-dr="${esc(k)}" tabindex="0" role="button"`;
 
-const S={mode:'domain',kind:'username',model:null,last:null,prev:null,done:new Set(),ai:{},aiKind:'executive',qa:[],busy:false,hBusy:false,logo:null,pf:null,hunt:null,
+const S={mode:'domain',kind:'username',model:null,last:null,prev:null,done:new Set(),ai:{},aiKind:'executive',qa:[],busy:false,hBusy:false,logo:null,pf:null,hunt:null,dr:null,
   accTab:'employees',accF:'all',accQ:'',accSort:'priority',accShown:25,hideHandled:false,siteQ:'',siteT:'all',siteShown:30,
   authed:false,status:{known:false,locked:false,deep:false,ai:false,advanced:false}};
 
@@ -536,6 +605,7 @@ function lockedModeCard(){
   return `<div class="locked"><b>${esc(t)}</b>${esc(d)}</div>`;
 }
 function setMode(m){
+  closeDrill();
   S.mode=m;
   document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   MODES.forEach(x=>$('p-'+x).classList.toggle('on',x===m));
@@ -563,11 +633,11 @@ const prioBadge=p=>`<span class="badge lv-${PRIO_L[p]?esc(p):'none'}">${esc(PRIO
 const lockedCard=(title,why)=>`<div class="locked"><b>${esc(title)}</b>${esc(why)}</div>`;
 const NEED_DETAIL='Detailed analysis is not enabled on this deployment, so this section is unavailable.';
 const errHtml=m=>'<p class="err">'+esc(m)+'</p>';
-const kpi=(cls,val,label,note,tk)=>`<div class="kpi ${cls}"><b>${val}</b><span>${esc(label)}${tk?tip(tk):''}</span>${note?`<em>${esc(note)}</em>`:''}</div>`;
-function bars(items,cls){
+const kpi=(cls,val,label,note,tk,key)=>`<div class="kpi ${cls}"${key?dr(key):''}><b>${val}</b><span>${esc(label)}${tk?tip(tk):''}</span>${note?`<em>${esc(note)}</em>`:''}</div>`;
+function bars(items,cls,prefix){
   if(!items||!items.length)return '<div class="empty-note">No data.</div>';
   const max=Math.max(...items.map(i=>i.count),1);
-  return items.map(i=>`<div class="hb"><div class="hl"><span title="${esc(i.name)}">${esc(i.name)}</span><b>${nf(i.count)}</b></div><div class="bar ${cls||''}"><i style="width:${Math.max(3,Math.round(i.count/max*100))}%"></i></div></div>`).join('');
+  return items.map(i=>`<div class="hb"${prefix?dr(prefix+':'+i.name):''}><div class="hl"><span title="${esc(i.name)}">${esc(i.name)}</span><b>${nf(i.count)}</b></div><div class="bar ${cls||''}"><i style="width:${Math.max(3,Math.round(i.count/max*100))}%"></i></div></div>`).join('');
 }
 function urlRows(list,opts){
   opts=opts||{};const max=Math.max(...(list||[]).map(i=>i.occurrence||0),1),lim=opts.limit||10;
@@ -583,8 +653,8 @@ function scoreRing(sc){
 function timeline(tl){
   if(!tl||!tl.length)return '<div class="empty-note">No timeline data.</div>';
   const W=600,H=150,pad=18,n=tl.length,max=Math.max(...tl.map(t=>t.count),1),bw=(W-pad*2)/n;
-  const rects=tl.map((t,i)=>{const h=Math.max(2,Math.round(t.count/max*(H-pad*2-10))),x=pad+i*bw,y=H-pad-h;return `<rect x="${(x+1).toFixed(1)}" y="${y}" width="${Math.max(2,bw-2).toFixed(1)}" height="${h}" rx="2"><title>${esc(t.month)}: ${nf(t.count)}</title></rect>`;}).join('');
-  return `<svg class="tl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Infections per month">${rects}<text x="${pad}" y="${H-3}" class="ax">${esc(tl[0].month)}</text><text x="${W-pad}" y="${H-3}" class="ax" text-anchor="end">${esc(tl[n-1].month)}</text></svg>`;
+  const rects=tl.map((t,i)=>{const h=Math.max(2,Math.round(t.count/max*(H-pad*2-10))),x=pad+i*bw,y=H-pad-h;return `<rect x="${(x+1).toFixed(1)}" y="${y}" width="${Math.max(2,bw-2).toFixed(1)}" height="${h}" rx="2"${t.count?dr('tl:'+t.month):''} aria-label="${esc(t.month)}: ${nf(t.count)} infections"><title>${esc(t.month)}: ${nf(t.count)}</title></rect>`;}).join('');
+  return `<svg class="tl" viewBox="0 0 ${W} ${H}" role="group" aria-label="Infections per month">${rects}<text x="${pad}" y="${H-3}" class="ax">${esc(tl[0].month)}</text><text x="${W-pad}" y="${H-3}" class="ax" text-anchor="end">${esc(tl[n-1].month)}</text></svg>`;
 }
 function spark(vals){
   if(!vals||vals.length<2)return '<svg class="sp" viewBox="0 0 90 26"></svg>';
@@ -594,8 +664,8 @@ function spark(vals){
 }
 function donut(parts,centerLabel){
   const total=parts.reduce((a,p)=>a+p.value,0),R=44,C=2*Math.PI*R;let off=0;
-  const arcs=total?parts.filter(p=>p.value>0).map(p=>{const len=p.value/total*C,s=`<circle class="ds" cx="60" cy="60" r="${R}" stroke="${p.color}" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"/>`;off+=len;return s;}).join(''):'';
-  return `<div class="dn"><svg class="donut" viewBox="0 0 120 120" role="img" aria-label="${esc(centerLabel||'distribution')}"><circle class="dt" cx="60" cy="60" r="${R}"/>${arcs}<text x="60" y="64">${nf(total)}</text><text class="sm" x="60" y="80">${esc(centerLabel||'')}</text></svg><div class="lg">${parts.map(p=>`<div><i style="background:${p.color}"></i>${esc(p.label)}<b>${nf(p.value)}</b></div>`).join('')}</div></div>`;
+  const arcs=total?parts.filter(p=>p.value>0).map(p=>{const len=p.value/total*C,s=`<circle class="ds" cx="60" cy="60" r="${R}" stroke="${p.color}" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)"${p.key?dr(p.key):''} aria-label="${esc(p.label)}: ${nf(p.value)}"/>`;off+=len;return s;}).join(''):'';
+  return `<div class="dn"><svg class="donut" viewBox="0 0 120 120" role="group" aria-label="${esc(centerLabel||'distribution')}"><circle class="dt" cx="60" cy="60" r="${R}"/>${arcs}<text x="60" y="64">${nf(total)}</text><text class="sm" x="60" y="80">${esc(centerLabel||'')}</text></svg><div class="lg">${parts.map(p=>`<div${p.key?dr(p.key):''}><i style="background:${p.color}"></i>${esc(p.label)}<b>${nf(p.value)}</b></div>`).join('')}</div></div>`;
 }
 const delta=n=>{n=Number(n)||0;if(!n)return '<b class="flat">&plusmn;0</b>';const up=n>0;return `<b class="${up?'up':'down'}">${up?'+':'&minus;'}${nf(Math.abs(n))}</b>`;};
 function toCsv(rows,cols){
@@ -609,13 +679,13 @@ const pwText=a=>{const p=a.password||{};if(!p.exposed)return 'Not confirmed';con
    ============================================================ */
 function healthCard(M){
   const h=M.health||{status:'healthy',reason:''},ui=HEALTH_UI[h.status]||HEALTH_UI.healthy,A=M.accounts?M.accounts.summary.employees:null,s=S.status;
-  const ctr=(val,label,pane,f)=>`<button class="hc" type="button" data-a="goto" data-pane="${pane}" data-f="${esc(f||'')}"><b>${val}</b><span>${esc(label)}</span></button>`;
+  const ctr=(val,label,key)=>`<button class="hc" type="button" data-dr="${key}"><b>${val}</b><span>${esc(label)}</span></button>`;
   const off=s.known&&!s.ai;
   const lang=getLang();
   const langSel=`<select id="hLang" aria-label="Summary language">${['English','Portugu\u00eas','Espa\u00f1ol'].map(l=>`<option${l===lang?' selected':''}>${l}</option>`).join('')}</select>`;
   return `<div class="health"><div class="card"><h3>Client health<small>${esc(M.domain)}</small></h3>
     <div class="hstat" style="--hc:${ui.c}"><div class="hdot">${ui.i}</div><div><div class="hlabel">${esc(ui.l)}</div><div class="hreason">${esc(h.reason)}</div></div></div>
-    <div class="hcounters">${ctr(A?nf(A.critical+A.high):'-','Accounts to act on','accounts','urgent')}${ctr(A?nf(A.weakOrReused):'-','Weak or reused passwords','accounts','weak')}${ctr(A?nf(A.session):(M.infections?nf(M.infections.machinesWithCookies):'-'),'Stolen sessions','accounts','session')}${ctr(nf((M.sites||[]).length),'Leaked sites','sites','')}</div></div>
+    <div class="hcounters">${ctr(A?nf(A.critical+A.high):'-','Accounts to act on','h-urgent')}${ctr(A?nf(A.weakOrReused):'-','Weak or reused passwords','h-weak')}${ctr(A?nf(A.session):(M.infections?nf(M.infections.machinesWithCookies):'-'),'Stolen sessions','h-session')}${ctr(nf((M.sites||[]).length),'Leaked sites','s-all')}</div></div>
     <div class="card hai"><h3>AI health summary<small id="hSt"></small></h3>${off?'<div class="empty-note">The AI analyst is not enabled on this deployment. The numbers on the left are calculated by the tool.</div>':`<div class="aihead">${langSel}<button class="ghost" id="hGo" data-a="hgen" type="button">Regenerate</button></div><div class="doc" id="healthAi"><div class="hwait"><div class="spin"></div>Preparing the summary...</div></div>`}</div></div>`;
 }
 
@@ -659,13 +729,13 @@ function accListHtml(){
 }
 function paneAccounts(M){
   if(!M.accounts)return lockedCard('Accounts unavailable',NEED_DETAIL);
-  const A=M.accounts,sm=A.summary[S.accTab],emp=S.accTab==='employees';
+  const A=M.accounts,sm=A.summary[S.accTab],emp=S.accTab==='employees',T=S.accTab;
   const total=emp?M.counts.employees:M.counts.users,listed=A[S.accTab].length;
   const pc=(k,l,n,c)=>`<button class="pc${S.accF===k?' on':''}" type="button" data-a="accf" data-f="${k}"${c?` style="--pcc:${c}"`:''}><i></i>${esc(l)} <b>${nf(n)}</b></button>`;
   const note=emp?(A.revealed?'<div class="msg info">Employee account names are shown in full because you have protected access. Handle this list as confidential.</div>':'<div class="msg info">Account names are partially masked. Full employee names are shown to users with protected access.</div>'):'<div class="msg info">Customer accounts are always masked to protect their privacy. Use the masked identifier together with the customer\'s own user database.</div>';
   return `<div class="seg" role="group" aria-label="Account type"><button type="button" class="${emp?'on':''}" data-a="acctab" data-t="employees">Employees<span class="ct">${nf(A.summary.employees.total)}</span></button><button type="button" class="${emp?'':'on'}" data-a="acctab" data-t="users">Customers<span class="ct">${nf(A.summary.users.total)}</span></button></div>
   ${note}
-  <div class="kpis" style="margin-bottom:14px">${kpi('red',nf(sm.critical+sm.high),'To act on now','critical + high','prio')}${kpi('amber',nf(sm.weakOrReused),'Weak or reused passwords')}${kpi('purple',nf(sm.passwordsExposed),'Passwords exposed','strength analysis only')}${emp?kpi('cyan',nf(sm.session),'Stolen sessions','',  'cookies'):kpi('cyan',nf(sm.total),'Accounts identified')}</div>
+  <div class="kpis" style="margin-bottom:14px">${kpi('red',nf(sm.critical+sm.high),'To act on now','critical + high','prio','a-urgent:'+T)}${kpi('amber',nf(sm.weakOrReused),'Weak or reused passwords','','','a-weak:'+T)}${kpi('purple',nf(sm.passwordsExposed),'Passwords exposed','strength analysis only','','a-pw:'+T)}${emp?kpi('cyan',nf(sm.session),'Stolen sessions','','cookies','a-session:'+T):kpi('cyan',nf(sm.total),'Accounts identified','','','a-all:'+T)}</div>
   <div class="pchips">${pc('all','All',sm.total)}${pc('urgent','Act now',sm.critical+sm.high,'#ff2e4c')}${pc('critical','Critical',sm.critical,PRIO_C.critical)}${pc('high','High',sm.high,PRIO_C.high)}${pc('medium','Medium',sm.medium,PRIO_C.medium)}${pc('low','Low',sm.low,PRIO_C.low)}${pc('weak','Weak / reused',sm.weakOrReused,'#ffb02e')}${emp?pc('session','Stolen session',sm.session,'#ff8a9b'):''}</div>
   <div class="filters"><input id="accQ" placeholder="Search account or site..." autocomplete="off" value="${esc(S.accQ)}"/><select id="accS" aria-label="Sort"><option value="priority"${S.accSort==='priority'?' selected':''}>Priority</option><option value="recent"${S.accSort==='recent'?' selected':''}>Most recent</option><option value="infections"${S.accSort==='infections'?' selected':''}>Most infections</option><option value="name"${S.accSort==='name'?' selected':''}>A to Z</option></select><label><input type="checkbox" id="accH"${S.hideHandled?' checked':''}/> Hide handled</label><button class="ghost" type="button" data-a="csv-acc">Export CSV</button></div>
   <div class="privacy">Showing ${nf(listed)} account(s) found in the sampled infections${total&&total>listed?' out of '+nf(total)+' credentials reported for the domain':''}. Passwords are never displayed. Tick an account when your team has handled it; this is saved in this browser only.</div>
@@ -696,18 +766,19 @@ function siteListHtml(){
 function topSitesBars(M,n){
   const l=(M.sites||[]).slice(0,n||8);if(!l.length)return '<div class="empty-note">No leaked sites found.</div>';
   const max=Math.max(...l.map(s=>s.hits),1);
-  return l.map(s=>`<div class="hb"><div class="hl"><span title="${esc(s.host)}">${esc(s.host)}${s.sensitive?' <span class="tagchip crit">sensitive</span>':''}</span><b>${nf(s.hits)}</b></div><div class="bar stk" title="${nf(s.employeeHits)} employee, ${nf(s.userHits)} user"><i class="e" style="width:${(s.employeeHits/max*100).toFixed(1)}%"></i><i class="u" style="width:${(s.userHits/max*100).toFixed(1)}%"></i></div></div>`).join('')+'<div class="privacy" style="margin:6px 0 0"><span style="color:#ff8a9b">&#9632;</span> employees &nbsp; <span style="color:#7fe0ff">&#9632;</span> customers</div>';
+  return l.map(s=>`<div class="hb"${dr('site:'+s.host)}><div class="hl"><span title="${esc(s.host)}">${esc(s.host)}${s.sensitive?' <span class="tagchip crit">sensitive</span>':''}</span><b>${nf(s.hits)}</b></div><div class="bar stk" title="${nf(s.employeeHits)} employee, ${nf(s.userHits)} user"><i class="e" style="width:${(s.employeeHits/max*100).toFixed(1)}%"></i><i class="u" style="width:${(s.userHits/max*100).toFixed(1)}%"></i></div></div>`).join('')+'<div class="privacy" style="margin:6px 0 0"><span style="color:#ff8a9b">&#9632;</span> employees &nbsp; <span style="color:#7fe0ff">&#9632;</span> customers</div>';
 }
 function paneSites(M){
   const l=M.sites||[];
   if(!l.length)return '<div class="locked"><b>No leaked sites found</b>There are no login URLs for this domain in the available data.</div>';
   const withE=l.filter(s=>s.employeeHits).length,withU=l.filter(s=>s.userHits).length,sens=l.filter(s=>s.sensitive).length;
-  return `<div class="kpis" style="margin-bottom:14px">${kpi('purple',nf(l.length),'Leaked sites')}${kpi('red',nf(withE),'With employee credentials')}${kpi('cyan',nf(withU),'With customer credentials')}${kpi('amber',nf(sens),'Sensitive access points')}</div>
+  return `<div class="kpis" style="margin-bottom:14px">${kpi('purple',nf(l.length),'Leaked sites','','','s-all')}${kpi('red',nf(withE),'With employee credentials','','','s-emp')}${kpi('cyan',nf(withU),'With customer credentials','','','s-user')}${kpi('amber',nf(sens),'Sensitive access points','','','s-sens')}</div>
   <div class="grid2"><div class="card"><h3>Most affected sites<small>by credential hits</small></h3>${topSitesBars(M,10)}</div><div class="card"><h3>What this means<small>how to read it</small></h3><p class="ra">Each row is a login page where credentials were typed on an infected computer. Sensitive entries (VPN, email, SSO, admin, file transfer) should be protected first with MFA and access restrictions.</p><p class="ra" style="margin-top:8px">Open a site to see the exact URLs. Employee hits are your staff; customer hits are users of your public portals.</p></div></div>
   <div class="filters gap"><input id="siteQ" placeholder="Filter by site, URL or tag..." autocomplete="off" value="${esc(S.siteQ)}"/><select id="siteT" aria-label="Type"><option value="all"${S.siteT==='all'?' selected':''}>All sites</option><option value="employee"${S.siteT==='employee'?' selected':''}>Employee</option><option value="user"${S.siteT==='user'?' selected':''}>Customer</option><option value="sensitive"${S.siteT==='sensitive'?' selected':''}>Sensitive only</option></select><button class="ghost" type="button" data-a="csv-sites">Export CSV</button></div>
   <div id="siteList">${siteListHtml()}</div>`;
 }
 function refreshSites(){if(S.model&&$('siteList'))$('siteList').innerHTML=siteListHtml();}
+function rerenderSites(){const p=document.querySelector('.pane[data-pane="sites"]');if(p&&S.model)p.innerHTML=paneSites(S.model);}
 
 /* ============================================================
    DOMAIN DASHBOARD
@@ -733,24 +804,27 @@ function topAccountsCard(M){
 function priorityDonutCard(M){
   if(!M.accounts)return '';
   const s=M.accounts.summary.employees;
-  return `<div class="card"><h3>Employee accounts by priority${tip('prio')}<small>${nf(s.total)} identified</small></h3>${donut([{label:'Critical',value:s.critical,color:PRIO_C.critical},{label:'High',value:s.high,color:PRIO_C.high},{label:'Medium',value:s.medium,color:PRIO_C.medium},{label:'Low',value:s.low,color:PRIO_C.low}],'accounts')}</div>`;
+  return `<div class="card"><h3>Employee accounts by priority${tip('prio')}<small>${nf(s.total)} identified</small></h3>${donut([{label:'Critical',value:s.critical,color:PRIO_C.critical,key:'prio:critical'},{label:'High',value:s.high,color:PRIO_C.high,key:'prio:high'},{label:'Medium',value:s.medium,color:PRIO_C.medium,key:'prio:medium'},{label:'Low',value:s.low,color:PRIO_C.low,key:'prio:low'}],'accounts')}</div>`;
 }
+/* score factor -> the data behind it */
+const FACTOR_KEY={'Compromised employees':'employees','Recent employee compromise':'last','Sensitive employee access points':'s-sens','Employee session cookies stolen':'h-session','Weak or reused employee passwords':'h-weak','Third-party services used from infected machines':'third','Compromised users / clients':'users'};
 function paneOverview(M){
   const I=M.infections,sc=M.score;
-  const factors=sc.factors.length?sc.factors.map(f=>`<div class="factor"><span>${esc(f.label)}<small>${esc(f.detail)}</small></span><b>+${f.points}</b></div>`).join(''):'<div class="empty-note">No risk factors detected in the available data.</div>';
+  const factors=sc.factors.length?sc.factors.map(f=>`<div class="factor"${FACTOR_KEY[f.label]?dr(FACTOR_KEY[f.label]):''}><span>${esc(f.label)}<small>${esc(f.detail)}</small></span><b>+${f.points}</b></div>`).join(''):'<div class="empty-note">No risk factors detected in the available data.</div>';
   const crit=[].concat(M.urls.employees||[],M.assets.filter(a=>a.type==='employee')).filter(x=>CRIT_TAGS.includes(x.tag));
   const seen=new Set(),critList=crit.filter(x=>{if(seen.has(x.url))return false;seen.add(x.url);return true;}).sort((a,b)=>b.occurrence-a.occurrence).slice(0,8);
   const notes=(M.notes||[]).map(n=>`<div class="msg info">${esc(n)}</div>`).join('');
   const clean=M.counts.total===0?'<div class="msg good">No exposure found for this domain in the available data. Keep monitoring: new infections appear daily.</div>':'';
+  const E=M.accounts?M.accounts.employees:[];
   return `${trendBanner(M,S.prev)}${notes}${clean}
   <div class="grid2">${topAccountsCard(M)}<div class="card"><h3>Top leaked sites<small>${nf((M.sites||[]).length)} sites</small></h3>${topSitesBars(M,6)}<button class="more" type="button" data-a="goto" data-pane="sites" data-f="">Open the leaked sites list</button></div></div>
-  ${M.accounts?`<div class="grid2 gap">${priorityDonutCard(M)}<div class="card"><h3>Password quality<small>employee accounts</small></h3>${donut([{label:'Weak',value:M.accounts.employees.filter(a=>a.password.tier==='weak').length,color:'#ff2e4c'},{label:'Fair',value:M.accounts.employees.filter(a=>a.password.tier==='fair').length,color:'#ffb02e'},{label:'Strong',value:M.accounts.employees.filter(a=>a.password.tier==='strong').length,color:'#2ecc71'},{label:'Unknown',value:M.accounts.employees.filter(a=>!a.password.tier).length,color:'#5b6675'}],'passwords')}<div class="privacy" style="margin:10px 0 0">Based on length, character variety, common patterns and reuse. Passwords themselves are never shown.</div></div></div>`:''}
+  ${M.accounts?`<div class="grid2 gap">${priorityDonutCard(M)}<div class="card"><h3>Password quality<small>employee accounts</small></h3>${donut([{label:'Weak',value:E.filter(a=>a.password.tier==='weak').length,color:'#ff2e4c',key:'pw:weak'},{label:'Fair',value:E.filter(a=>a.password.tier==='fair').length,color:'#ffb02e',key:'pw:fair'},{label:'Strong',value:E.filter(a=>a.password.tier==='strong').length,color:'#2ecc71',key:'pw:strong'},{label:'Unknown',value:E.filter(a=>!a.password.tier).length,color:'#5b6675',key:'pw:unknown'}],'passwords')}<div class="privacy" style="margin:10px 0 0">Based on length, character variety, common patterns and reuse. Passwords themselves are never shown.</div></div></div>`:''}
   ${planHtml(M)}
   <div class="grid2 gap"><div class="card"><h3>Why this score<small>${sc.partial?'based on limited data':'heuristic 0-100'}</small></h3>${factors}<div class="privacy" style="margin:10px 0 0">${esc(sc.method)}</div></div>
   <div class="card"><h3>Sensitive access points exposed<small>${critList.length}</small></h3>${critList.length?urlRows(critList,{limit:8}):'<div class="empty-note">No VPN, SSO, email, admin, file-transfer or DevOps access points found among exposed employee URLs.</div>'}</div></div>
   <div class="grid2 gap"><div class="card"><h3>Infections over time<small>${I?'sample of '+nf(I.sampled):'n/a'}${tip('sample')}</small></h3>${I?timeline(I.timeline):lockedCard('Timeline unavailable',NEED_DETAIL)}${I&&I.hasMore?'<div class="privacy" style="margin:8px 0 0">More infections exist than the sample shows.</div>':''}</div>
-  <div class="card"><h3>Recency<small>infections in sample</small></h3>${I?`<div class="kpis"><div class="kpi red"><b>${nf(I.recent.d30)}</b><span>Last 30 days</span></div><div class="kpi amber"><b>${nf(I.recent.d90)}</b><span>Last 90 days</span></div><div class="kpi cyan"><b>${nf(I.recent.d365)}</b><span>Last 12 months</span></div></div><div class="privacy" style="margin:10px 0 0">First seen ${fmtDate(I.firstSeen)} &middot; last seen ${fmtDate(I.lastSeen)}</div>`:lockedCard('Recency unavailable',NEED_DETAIL)}</div></div>
-  <div class="grid3 gap"><div class="card"><h3>Stealer families</h3>${I?bars(I.byFamily):'<div class="empty-note">n/a</div>'}</div><div class="card"><h3>Operating systems</h3>${I?bars(I.byOs,'cy'):'<div class="empty-note">n/a</div>'}</div><div class="card"><h3>Antivirus on infected machines</h3>${I?bars(I.byAv,'am'):'<div class="empty-note">n/a</div>'}</div></div>`;
+  <div class="card"><h3>Recency<small>infections in sample</small></h3>${I?`<div class="kpis"><div class="kpi red"${dr('rec:30')}><b>${nf(I.recent.d30)}</b><span>Last 30 days</span></div><div class="kpi amber"${dr('rec:90')}><b>${nf(I.recent.d90)}</b><span>Last 90 days</span></div><div class="kpi cyan"${dr('rec:365')}><b>${nf(I.recent.d365)}</b><span>Last 12 months</span></div></div><div class="privacy" style="margin:10px 0 0">First seen ${fmtDate(I.firstSeen)} &middot; last seen ${fmtDate(I.lastSeen)}</div>`:lockedCard('Recency unavailable',NEED_DETAIL)}</div></div>
+  <div class="grid3 gap"><div class="card"><h3>Stealer families</h3>${I?bars(I.byFamily,'','fam'):'<div class="empty-note">n/a</div>'}</div><div class="card"><h3>Operating systems</h3>${I?bars(I.byOs,'cy','os'):'<div class="empty-note">n/a</div>'}</div><div class="card"><h3>Antivirus on infected machines</h3>${I?bars(I.byAv,'am','av'):'<div class="empty-note">n/a</div>'}</div></div>`;
 }
 function paneThird(M){
   if(!M.coverage.thirdParty)return lockedCard('Third-party exposure unavailable',NEED_DETAIL)+(M.counts.thirdParties?`<div class="msg info" style="margin-top:12px">${nf(M.counts.thirdParties)} third-party credential(s) were found, but the services are not available in this mode.</div>`:'');
@@ -776,7 +850,8 @@ function paneInfections(M){
   const I=M.infections;if(!I)return lockedCard('Infection details unavailable',NEED_DETAIL);
   const sw=I.software.length?`<div class="card" style="margin-bottom:14px"><h3>Software on infected machines<small>top ${I.software.length}</small></h3>${bars(I.software,'pu')}</div>`:'';
   const ck=I.cookieDomains.length?`<div class="card" style="margin-bottom:14px"><h3>Services with stolen session cookies</h3>${bars(I.cookieDomains,'am')}<div class="privacy" style="margin:6px 0 0">Stolen sessions can bypass MFA${tip('cookies')}. Cookie values are never shown.</div></div>`:'';
-  return `${ck}${sw}<div class="privacy">Showing the ${nf(I.list.length)} most recent of ${nf(I.sampled)} sampled infections${I.hasMore?' (more exist)':''}. IPs and computer names are masked.</div>${I.list.map(infectionCardDomain).join('')||'<div class="empty-note">No infections returned.</div>'}`;
+  const first=I.list.slice(0,25).map(infectionCardDomain).join(''),rest=I.list.slice(25).map((x,k)=>infectionCardDomain(x,k+25)).join('');
+  return `${ck}${sw}<div class="privacy">Showing the ${nf(Math.min(25,I.list.length))} most recent of ${nf(I.sampled)} sampled infections${I.hasMore?' (more exist)':''}. IPs and computer names are masked.</div>${first||'<div class="empty-note">No infections returned.</div>'}${rest?`<div class="list-rest" style="display:none">${rest}</div><button class="more" type="button">Show ${I.list.length-25} more</button>`:''}`;
 }
 const KIND_INFO={executive:['Executive brief','One page for leadership: risk, numbers and decisions.'],technical:['Technical analysis','For SOC and IR: findings, attack paths and detection ideas.'],playbook:['Remediation plan','Phased checklist: contain, remediate and sustain.']};
 const ASK_CHIPS=['What is the most urgent exposure?','What should we fix in the next 72 hours?','Which services are most likely to be abused?'];
@@ -797,14 +872,15 @@ function renderDomain(p){
   const lastEmp=(ov&&ov.lastEmployeeCompromised)||(I&&I.lastEmployeeCompromise)||null;
   const cov=[['basic','Basic'],['summary','Summary'],['thirdParty','Third-party'],['assets','Assets'],['infections','Infections']].filter(x=>M.coverage[x[0]]).map(x=>x[1]).join(' \u00b7 ');
   const A=M.accounts?M.accounts.summary.employees:null,urgent=A?A.critical+A.high:0;
-  const tabs=[['overview','Overview',''],['accounts','Accounts',M.accounts?nf(M.accounts.summary.employees.total+M.accounts.summary.users.total):'',urgent>0],['sites','Leaked sites',nf((M.sites||[]).length)],['third','Third parties',nf(M.counts.thirdParties)],['assets','Assets',M.coverage.assets?nf(M.assetsTotal)+(M.assetsHasMore?'+':''):''],['infections','Infections',I?nf(I.sampled):''],['reports','Reports','']];
+  const tabs=[['overview','Overview','',false],['accounts','Accounts',M.accounts?nf(M.accounts.summary.employees.total+M.accounts.summary.users.total):'',urgent>0],['sites','Leaked sites',nf((M.sites||[]).length),false],['third','Third parties',nf(M.counts.thirdParties),false],['assets','Assets',M.coverage.assets?nf(M.assetsTotal)+(M.assetsHasMore?'+':''):'',false],['infections','Infections',I?nf(I.sampled):'',false],['reports','Reports','',false]];
   const w=isWatched(M.domain);
   return `<div class="dash">
   <div class="dh">${avatar(M.domain,true)}<div class="grow"><h2>${esc(M.domain)}</h2><div class="sub">${esc(cov)}</div></div><span class="badge lv-${esc(sc.level)}">${esc(L.l)} exposure</span>
     <div class="actions"><button class="ghost${w?' on':''}" data-a="watch" data-d="${esc(M.domain)}" type="button">${w?'\u2605 Watching':'\u2606 Watch'}</button><button class="ghost" data-a="share" type="button">Share link</button><button class="ghost primary" data-a="to-reports" type="button">Report</button><button class="ghost" data-a="json" type="button">JSON</button></div></div>
   ${healthCard(M)}
-  <div class="top"><div class="card scorecard">${scoreRing(sc)}<div class="lbl">Exposure score${tip('score')}</div><div class="pn">${sc.partial?'Partial: enable detailed analysis for a full score':'Heuristic, 0-100'}</div></div>
-  <div class="kpis">${kpi('red',nf(M.counts.employees),'Employees','compromised','employees')}${kpi('cyan',nf(M.counts.users),'Users / clients','compromised','users')}${kpi('amber',nf(M.counts.thirdParties),'Third parties','credentials','third')}${kpi('purple',nf(M.counts.total),'Total credentials','','total')}${kpi('sm',lastEmp?esc(fmtDate(lastEmp)):'-','Last employee compromise',lastEmp?ago(lastEmp):'','last')}${M.counts.stealersInDataset!=null?kpi('sm',nf(M.counts.stealersInDataset),'Infections tracked'):''}</div></div>
+  <div class="top"><div class="card scorecard"${dr('score')}>${scoreRing(sc)}<div class="lbl">Exposure score${tip('score')}</div><div class="pn">${sc.partial?'Partial: enable detailed analysis for a full score':'Heuristic, 0-100'}</div></div>
+  <div class="kpis">${kpi('red',nf(M.counts.employees),'Employees','compromised','employees','employees')}${kpi('cyan',nf(M.counts.users),'Users / clients','compromised','users','users')}${kpi('amber',nf(M.counts.thirdParties),'Third parties','credentials','third','third')}${kpi('purple',nf(M.counts.total),'Total credentials','','total','total')}${kpi('sm',lastEmp?esc(fmtDate(lastEmp)):'-','Last employee compromise',lastEmp?ago(lastEmp):'','last','last')}${M.counts.stealersInDataset!=null?kpi('sm',nf(M.counts.stealersInDataset),'Infections tracked','','','tracked'):''}</div></div>
+  <div class="cardhint"><b>Tip:</b> click any card, bar or chart segment to see the data behind it.</div>
   <nav class="rtabs" role="tablist">${tabs.map((t,i)=>`<button class="rtab${i===0?' on':''}" data-pane="${t[0]}" type="button">${t[1]}${t[2]!==''?`<span class="ct${t[3]?' hot':''}">${t[2]}</span>`:''}</button>`).join('')}</nav>
   <section class="pane on" data-pane="overview">${paneOverview(M)}</section>
   <section class="pane" data-pane="accounts">${paneAccounts(M)}</section>
@@ -894,6 +970,221 @@ function renderWatchlist(){
     <div class="nums">${cur?`<span>Score <b>${cur.s}</b>${prv?' ('+delta(cur.s-prv.s)+')':''}</span><span>Employees <b>${nf(cur.e)}</b>${prv?' ('+delta(cur.e-prv.e)+')':''}</span><span>Users <b>${nf(cur.u)}</b>${prv?' ('+delta(cur.u-prv.u)+')':''}</span><span>${esc(ago(cur.t))}</span>`:'<span>No data yet</span>'}</div>
     <div class="actions"><button class="ghost primary" data-a="open" data-d="${esc(d)}" type="button">Scan</button><button class="ghost" data-a="unwatch" data-d="${esc(d)}" type="button">Remove</button></div></div>`;}).join('');
 }
+
+/* ============================================================
+   DATA DRAWER: the records behind every card
+   Every number, bar and chart segment on the dashboard carries a key (data-dr).
+   Clicking it opens a side panel with the exact records that feed it, where
+   they came from, how the number is derived, search and CSV export.
+   ============================================================ */
+const SRC={summary:'Exposure summary',basic:'Basic dataset',assess:'Exposure assessment',assets:'Asset discovery',inf:'Infection sample',calc:'Calculated by the tool'};
+const srcChip=k=>`<span class="srcchip${k==='calc'?' calc':''}">${esc(SRC[k]||k)}</span>`;
+const countSrc=M=>M.coverage.summary?'summary':'basic';
+const urlSrc=M=>M.coverage.thirdParty?'assess':'basic';
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||'data';
+const COL={
+  date:()=>({h:'Date',fmt:v=>v?esc(fmtDate(v))+' <span class="meta">'+esc(ago(v))+'</span>':'-',csv:v=>v?String(v).slice(0,10):''}),
+  seen:()=>({h:'Last seen',fmt:v=>v?esc(fmtDate(v))+' <span class="meta">'+esc(ago(v))+'</span>':'-',csv:v=>v?String(v).slice(0,10):''}),
+  hits:()=>({h:'Hits',num:true,fmt:v=>nf(v)}),
+  n:h=>({h,num:true,fmt:v=>typeof v==='number'?nf(v):esc(v==null?'':v)}),
+  tag:()=>({h:'Tag',fmt:v=>v?tagChip(v):''}),
+  prio:()=>({h:'Priority',fmt:v=>prioBadge(v),csv:v=>PRIO_L[v]||''}),
+  flag:h=>({h,fmt:v=>v?tagChip('yes'):'',csv:v=>v?'yes':'no'})
+};
+
+/* ----- section builders ----- */
+const noRows=(title,note,src)=>({title,src:src||[],note,cols:[],rows:[]});
+const secUrls=(title,list,src,note)=>({title,src:[src],note,cols:[{h:'URL',min:260},COL.hits(),COL.tag()],rows:(list||[]).map(u=>[u.url,u.occurrence,u.tag||''])});
+function secAcc(M,type,fn,title){
+  const A=M.accounts;
+  if(!A)return noRows(title,'Account details are not available in basic mode (detailed analysis is not enabled on this deployment).',['inf']);
+  const list=A[type].filter(fn||(()=>true));
+  const note=[type==='employees'?(A.revealed?'Employee names are shown in full because you have protected access.':'Names are partially masked. Full employee names need protected access.'):'Customer names are always masked.',A.summary.truncated[type]?'The list is capped; the card counts cover more accounts.':'' ].filter(Boolean).join(' ');
+  return {title,src:['inf'],note,cols:[COL.prio(),{h:'Account',min:200},COL.seen(),COL.n('Infections'),{h:'Sites',min:150},{h:'Password',min:180},{h:'Why',min:260}],
+    rows:list.map(a=>[a.priority,a.user,a.lastSeen,a.infections,a.sites.slice(0,3).map(s=>s.host).join(', '),pwText(a)+(a.session?' \u00b7 session stolen':''),a.reasons.slice(0,2).join('; ')])};
+}
+function secInf(M,fn,title,note0){
+  const I=M.infections;
+  if(!I)return noRows(title,'Infection details are not available in basic mode (detailed analysis is not enabled on this deployment).',['inf']);
+  const list=I.list.filter(fn||(()=>true));
+  const note=[note0,I.listTruncated?'Showing the most recent '+nf(I.list.length)+' of '+nf(I.sampled)+' sampled infections.':''].filter(Boolean).join(' ');
+  return {title,src:['inf'],note,cols:[COL.date(),{h:'Family'},{h:'OS',min:110},{h:'Antivirus',min:120},COL.n('Employee creds'),COL.n('User creds'),COL.n('Cookies'),{h:'Employee at',min:130},{h:'Client at',min:130},{h:'Computer',min:90},{h:'IP',min:90}],
+    rows:list.map(i=>[i.date,i.family||'',i.os||'',(i.av||[]).join(', ')||'None detected',i.employeeCreds,i.clientCreds,i.cookies,(i.employeeAt||[]).join(', '),(i.clientAt||[]).join(', '),i.computer||'',i.ip||''])};
+}
+function secSites(M,fn,title){
+  const list=(M.sites||[]).filter(fn||(()=>true));
+  return {title,src:[urlSrc(M)],note:'Each site groups the leaked login URLs by host name.',cols:[{h:'Site',min:190},COL.n('Employee hits'),COL.n('User hits'),COL.n('Employee accounts'),COL.flag('Sensitive'),{h:'Tags',min:150},COL.seen()],
+    rows:list.map(s=>[s.host,s.employeeHits,s.userHits,s.accounts,s.sensitive?1:0,(s.tags||[]).join(', '),s.lastSeen])};
+}
+const isUrgent=a=>a.priority==='critical'||a.priority==='high';
+const isWeak=a=>a.password.tier==='weak'||a.password.reusedBy>0;
+const typeName=t=>t==='users'?'customers':'employees';
+const daysAgo=iso=>iso?(Date.now()-Date.parse(iso))/864e5:Infinity;
+
+/* ----- registry: key -> drawer content ----- */
+const DRILL={
+  employees(M){
+    const n=M.counts.employees;
+    return {title:'Employees compromised',sub:nf(n)+' employee credentials',srcs:[countSrc(M)],
+      how:'The total comes from the '+SRC[countSrc(M)].toLowerCase()+'. It counts credentials of corporate accounts that were typed on infected computers. Below are the login pages behind it and, when detailed analysis is available, the accounts.',
+      sections:[secUrls('Employee login URLs',M.urls.employees,urlSrc(M)),secAcc(M,'employees',null,'Employee accounts')],
+      goto:{pane:'accounts',tab:'employees',f:'all',label:'Open the Accounts tab'}};
+  },
+  users(M){
+    return {title:'Users / clients compromised',sub:nf(M.counts.users)+' customer credentials',srcs:[countSrc(M)],
+      how:'The total comes from the '+SRC[countSrc(M)].toLowerCase()+'. It counts credentials of customer or public accounts for your services. Below are the login pages and the accounts identified in the sample (always masked).',
+      sections:[secUrls('Client login URLs',M.urls.users,urlSrc(M)),secAcc(M,'users',null,'Customer accounts')],
+      goto:{pane:'accounts',tab:'users',f:'all',label:'Open the Accounts tab'}};
+  },
+  third(M){
+    const s=[];
+    if(M.coverage.thirdParty){
+      s.push({title:'Third-party services',src:['assess'],note:'External services where employees\u2019 credentials were taken from infected machines.',cols:[{h:'Service'},COL.hits(),COL.n('URLs'),{h:'Top URL'}],rows:M.thirdPartyDomains.map(t=>[t.domain,t.occurrence,t.urls,t.topUrl])});
+      s.push({title:'Third-party URLs',src:['assess'],cols:[{h:'URL'},{h:'Service'},COL.hits()],rows:(M.urls.thirdParties||[]).map(u=>[u.url,u.domain,u.occurrence])});
+    }else s.push({title:'Third-party credentials',src:['basic'],note:'The individual services are not available in basic mode.',cols:[{h:'Metric'},COL.n('Value')],rows:[['Reported by the basic dataset',M.counts.thirdParties]]});
+    return {title:'Third-party credentials',sub:nf(M.counts.thirdParties)+' credentials',srcs:[M.coverage.thirdParty?'assess':'basic'],
+      how:'Credentials of your employees for external services (SaaS, code hosting and similar), found on infected machines. A compromised external account can become a supply-chain entry point.',sections:s,goto:{pane:'third',label:'Open the Third parties tab'}};
+  },
+  total(M){
+    const c=M.counts,sum=c.employees+c.users+c.thirdParties,ts=M.coverage.basic?'basic':'summary',mixed=M.coverage.summary&&M.coverage.basic;
+    return {title:'Total credentials',sub:nf(c.total)+' credentials reported',srcs:[ts],
+      how:'The total is reported by the '+SRC[ts].toLowerCase()+'. It is made of the components below.'+(sum!==c.total?' The components add up to '+nf(sum)+', which differs from the reported total because the sources count credentials differently (some are counted in more than one group, or are refreshed at different times).':' The components add up to the reported total.'),
+      sections:[{title:'Components',src:mixed?['summary','basic']:[ts],note:mixed?'Employees and users come from the exposure summary; the total and third parties come from the basic dataset.':'',cols:[{h:'Component'},COL.n('Credentials')],rows:[['Employees',c.employees],['Users / clients',c.users],['Third parties',c.thirdParties],['Reported total',c.total]]}]};
+  },
+  last(M){
+    const I=M.infections,ov=M.overview,d=[];
+    if(ov&&ov.lastEmployeeCompromised)d.push(['Exposure summary',ov.lastEmployeeCompromised]);
+    if(I&&I.lastEmployeeCompromise)d.push(['Infection sample',I.lastEmployeeCompromise]);
+    const dates=d.length?{title:'Latest employee compromise by source',src:[],cols:[{h:'Source'},COL.date()],rows:d}:noRows('Latest employee compromise by source','The date is not available in basic mode, so the card shows a dash.',['basic']);
+    return {title:'Last employee compromise',sub:d.length?fmtDate(d.map(x=>x[1]).sort().pop()):'Not available',srcs:d.length?[ov&&ov.lastEmployeeCompromised?'summary':'inf']:['basic'],
+      how:'The most recent date on which an employee credential for this domain was stolen. It drives the \u201crecent compromise\u201d part of the score.',
+      sections:[dates,secInf(M,i=>i.employeeCreds>0,'Infections that exposed employee credentials')],goto:{pane:'infections',label:'Open the Infections tab'}};
+  },
+  tracked(M){
+    return {title:'Infections tracked',sub:nf(M.counts.stealersInDataset)+' infections in the dataset',srcs:['basic'],
+      how:'This is the size of the whole infection dataset, shown for context. It is not a count for your domain.',
+      sections:[{title:'Dataset size',src:['basic'],cols:[{h:'Metric'},COL.n('Value')],rows:[['Infections tracked',M.counts.stealersInDataset]]}]};
+  },
+  score(M){
+    const sc=M.score,I=M.infections,A=M.accounts?M.accounts.summary.employees:null;
+    const crit=(M.urls.employees||[]).filter(u=>CRIT_TAGS.includes(u.tag)),lastE=(M.overview&&M.overview.lastEmployeeCompromised)||(I&&I.lastEmployeeCompromise)||null;
+    const tp=(M.thirdPartyDomains||[]).length||M.counts.thirdParties||0,sr=SRC[countSrc(M)];
+    return {title:'Exposure score',sub:sc.value+' / 100 \u00b7 '+(LEVELS[sc.level]||LEVELS.none).l,srcs:['calc'],
+      how:sc.method+' Points from each factor are added and capped at 100. '+(sc.partial?'The score is partial because some inputs need detailed analysis. ':'')+'It is a Rochacrypt heuristic, not an official rating.',
+      sections:[{title:'Factors',src:['calc'],cols:[{h:'Factor'},{h:'Detail'},COL.n('Points')],rows:sc.factors.map(f=>[f.label,f.detail,'+'+f.points])},
+        {title:'Inputs used',src:['calc'],cols:[{h:'Input'},COL.n('Value'),{h:'Source'}],rows:[
+          ['Compromised employees',M.counts.employees,sr],['Compromised users / clients',M.counts.users,sr],['Third-party services / credentials',tp,M.coverage.thirdParty?SRC.assess:sr],
+          ['Last employee compromise',lastE?lastE.slice(0,10):'not available',lastE?(M.overview&&M.overview.lastEmployeeCompromised?SRC.summary:SRC.inf):'-'],
+          ['Sensitive employee access URLs',crit.length,SRC[urlSrc(M)]],['Employee session cookies (sample)',I?I.cookiesTotal:'not available',SRC.inf],['Weak or reused employee passwords (sample)',A?A.weakOrReused:'not available',SRC.inf]]}]};
+  },
+  'h-urgent'(M){return {title:'Accounts to act on',sub:'Critical and high priority employee accounts',srcs:['inf'],how:'Employee accounts whose priority is critical or high. Priority combines how recent the leak is, stolen sessions, sensitive access, password quality and reuse.',sections:[secAcc(M,'employees',isUrgent,'Critical and high priority accounts')],goto:{pane:'accounts',tab:'employees',f:'urgent',label:'Open the Accounts tab'}};},
+  'h-weak'(M){return {title:'Weak or reused passwords',sub:'Employee accounts',srcs:['inf'],how:'Accounts whose password was classified as weak (short, common, containing the company name, ending in a year, and similar) or that shares its password with another account. Passwords themselves are never shown.',sections:[secAcc(M,'employees',isWeak,'Accounts with weak or reused passwords')],goto:{pane:'accounts',tab:'employees',f:'weak',label:'Open the Accounts tab'}};},
+  'h-session'(M){
+    const I=M.infections,ck=I&&I.cookieDomains.length?{title:'Services with stolen session cookies',src:['inf'],note:'Cookie values are never shown.',cols:[{h:'Service'},COL.n('Cookies')],rows:I.cookieDomains.map(x=>[x.name,x.count])}:null;
+    return {title:'Stolen sessions',sub:I?nf(I.machinesWithCookies)+' machine(s), '+nf(I.cookiesTotal)+' cookie(s) in the sample':'Not available',srcs:['inf'],how:'Session cookies stolen from infected machines. An attacker can reuse a logged-in session and often bypass MFA until the session is revoked.',
+      sections:[secAcc(M,'employees',a=>a.session,'Employee accounts with a stolen session')].concat(ck?[ck]:[]),goto:{pane:'accounts',tab:'employees',f:'session',label:'Open the Accounts tab'}};
+  },
+  's-all'(M){return {title:'Leaked sites',sub:nf((M.sites||[]).length)+' sites',srcs:[urlSrc(M)],how:'Login pages where credentials were typed on infected computers, grouped by host name. Employee hits are your staff; user hits are customers of your public portals.',sections:[secSites(M,null,'All leaked sites')],goto:{pane:'sites',t:'all',label:'Open the Leaked sites tab'}};},
+  's-emp'(M){return {title:'Sites with employee credentials',sub:'',srcs:[urlSrc(M)],how:'Sites where at least one employee credential was found.',sections:[secSites(M,s=>s.employeeHits>0,'Sites with employee credentials')],goto:{pane:'sites',t:'employee',label:'Open the Leaked sites tab'}};},
+  's-user'(M){return {title:'Sites with customer credentials',sub:'',srcs:[urlSrc(M)],how:'Sites where at least one customer credential was found.',sections:[secSites(M,s=>s.userHits>0,'Sites with customer credentials')],goto:{pane:'sites',t:'user',label:'Open the Leaked sites tab'}};},
+  's-sens'(M){return {title:'Sensitive access points',sub:'',srcs:[urlSrc(M)],how:'Sites whose URLs look like VPN, remote access, SSO, email, admin, file transfer or DevOps entry points. These are the first places attackers try stolen credentials.',sections:[secSites(M,s=>s.sensitive,'Sensitive sites')],goto:{pane:'sites',t:'sensitive',label:'Open the Leaked sites tab'}};},
+  'a-urgent'(M,t){return {title:'Accounts to act on ('+typeName(t)+')',sub:'',srcs:['inf'],how:'Accounts with critical or high priority.',sections:[secAcc(M,t,isUrgent,'Critical and high priority accounts')],goto:{pane:'accounts',tab:t,f:'urgent',label:'Open in the Accounts tab'}};},
+  'a-weak'(M,t){return {title:'Weak or reused passwords ('+typeName(t)+')',sub:'',srcs:['inf'],how:'Accounts with a weak password or a password shared with another account.',sections:[secAcc(M,t,isWeak,'Accounts with weak or reused passwords')],goto:{pane:'accounts',tab:t,f:'weak',label:'Open in the Accounts tab'}};},
+  'a-pw'(M,t){return {title:'Passwords exposed ('+typeName(t)+')',sub:'',srcs:['inf'],how:'Accounts for which the stolen record included a password. Only the length and strength are shown; the password itself never leaves the server.',sections:[secAcc(M,t,a=>a.password.exposed,'Accounts with an exposed password')],goto:{pane:'accounts',tab:t,f:'all',label:'Open in the Accounts tab'}};},
+  'a-session'(M,t){return DRILL['h-session'](M);},
+  'a-all'(M,t){return {title:'Accounts identified ('+typeName(t)+')',sub:'',srcs:['inf'],how:'All accounts found in the sampled infections.',sections:[secAcc(M,t,null,'All accounts')],goto:{pane:'accounts',tab:t,f:'all',label:'Open in the Accounts tab'}};},
+  rec(M,v){
+    const n=Number(v)||30,label=n===365?'12 months':n+' days',I=M.infections;
+    return {title:'Infections in the last '+label,sub:I?nf(I.recent['d'+n]||0)+' infections':'',srcs:['inf'],how:'Sampled infections whose compromise date falls within the last '+label+'. The card counts the same infections.',
+      sections:[secInf(M,i=>daysAgo(i.date)<=n,'Infections in the last '+label)],goto:{pane:'infections',label:'Open the Infections tab'}};
+  },
+  fam(M,v){return {title:'Stealer family: '+v,sub:'',srcs:['inf'],how:'Sampled infections caused by this stealer family.',sections:[secInf(M,i=>(i.family||'Unknown')===v,'Infections by '+v)],goto:{pane:'infections',label:'Open the Infections tab'}};},
+  os(M,v){return {title:'Operating system: '+v,sub:'',srcs:['inf'],how:'Sampled infections on machines running this operating system.',sections:[secInf(M,i=>(i.os||'Unknown')===v,'Infections on '+v)],goto:{pane:'infections',label:'Open the Infections tab'}};},
+  av(M,v){return {title:'Antivirus: '+v,sub:'',srcs:['inf'],how:v==='None detected'?'Sampled infections where no antivirus was detected on the machine.':'Sampled infections on machines with this antivirus installed. Up to four antivirus products are recorded per machine.',sections:[secInf(M,i=>v==='None detected'?!(i.av&&i.av.length):(i.av||[]).includes(v),'Infections with '+v)],goto:{pane:'infections',label:'Open the Infections tab'}};},
+  tl(M,v){return {title:'Infections in '+v,sub:'',srcs:['inf'],how:'Sampled infections whose compromise date falls in this month.',sections:[secInf(M,i=>i.date&&i.date.slice(0,7)===v,'Infections in '+v)],goto:{pane:'infections',label:'Open the Infections tab'}};},
+  prio(M,v){return {title:(PRIO_L[v]||v)+' priority employee accounts',sub:'',srcs:['inf'],how:'Employee accounts with this priority level.',sections:[secAcc(M,'employees',a=>a.priority===v,(PRIO_L[v]||v)+' priority accounts')],goto:{pane:'accounts',tab:'employees',f:v,label:'Open the Accounts tab'}};},
+  pw(M,v){return {title:'Password quality: '+(v==='unknown'?'not confirmed':v),sub:'',srcs:['inf'],how:'Employee accounts grouped by the strength of the exposed password. Strength is judged on length, character variety, common patterns, company name and reuse.',sections:[secAcc(M,'employees',a=>v==='unknown'?!a.password.tier:a.password.tier===v,'Accounts with '+(v==='unknown'?'unconfirmed':v)+' passwords')],goto:{pane:'accounts',tab:'employees',f:v==='weak'?'weak':'all',label:'Open the Accounts tab'}};},
+  site(M,v){
+    const s=(M.sites||[]).find(x=>x.host===v);if(!s)return null;
+    const A=M.accounts,list=A?A.employees.concat(A.users).filter(a=>a.sites.some(x=>x.host===v)):[];
+    const accSec=A?{title:'Accounts that leaked here',src:['inf'],note:'Matched on the first sites recorded for each account. Employee names follow your access level; customers are masked.',cols:[COL.prio(),{h:'Account'},{h:'Type'},COL.seen()],rows:list.map(a=>[a.priority,a.user,a.type==='employee'?'Employee':'Customer',a.lastSeen])}:noRows('Accounts that leaked here','Account details are not available in basic mode.',['inf']);
+    return {title:s.host,sub:nf(s.hits)+' credential hits',srcs:[urlSrc(M)],how:'Leaked login URLs on this site. '+nf(s.employeeHits)+' hit(s) are from employees and '+nf(s.userHits)+' from customers.'+(s.sensitive?' This is a sensitive access point.':''),
+      sections:[{title:'Leaked URLs',src:[urlSrc(M)],cols:[{h:'URL'},{h:'Who'},COL.hits()],rows:s.urls.map(u=>[u.url,u.kind==='employee'?'Employee':'Customer',u.hits])},accSec],goto:{pane:'sites',q:v,label:'Open the Leaked sites tab'}};
+  }
+};
+function drillBuild(key){
+  const M=S.model;if(!M)return null;
+  const i=key.indexOf(':'),k=i<0?key:key.slice(0,i),v=i<0?'':key.slice(i+1),f=DRILL[k];
+  if(!f)return null;
+  try{return f(M,v);}catch(_){return null;}
+}
+
+/* ----- rendering ----- */
+function cellHtml(c,v){return c.fmt?c.fmt(v):esc(v==null?'':v);}
+function sectionHtml(sec,idx){
+  const head=`<div class="dsh"><h3>${esc(sec.title)}${sec.rows&&sec.rows.length?` <small data-ct>${nf(Math.min(sec.rows.length,500))}</small>`:''}</h3><div class="r"><div class="dsrc">${(sec.src||[]).map(srcChip).join('')}</div>${sec.rows&&sec.rows.length?`<button class="ghost sm" type="button" data-a="dcsv" data-i="${idx}">CSV</button>`:''}</div></div>${sec.note?`<p class="dnote">${esc(sec.note)}</p>`:''}`;
+  if(!sec.rows||!sec.rows.length)return `<div class="dsec" data-i="${idx}">${head}<div class="empty-note">No records to show.</div></div>`;
+  const rows=sec.rows.slice(0,500);
+  const ms=c=>c.min?` style="min-width:${c.min}px"`:'';
+  const th=sec.cols.map(c=>`<th${c.num?' class="num"':''}${ms(c)}>${esc(c.h)}</th>`).join('');
+  const tb=rows.map(r=>`<tr data-q="${esc(r.map(x=>x==null?'':String(x)).join(' ').toLowerCase())}">${sec.cols.map((c,j)=>`<td${c.num?' class="num"':''}${ms(c)}>${cellHtml(c,r[j])}</td>`).join('')}</tr>`).join('');
+  return `<div class="dsec" data-i="${idx}">${head}<div class="dtbw"><table class="dtbl"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>${sec.rows.length>500?`<p class="dnote">Showing the first 500 of ${nf(sec.rows.length)} rows. Use CSV to export everything.</p>`:''}</div>`;
+}
+function drillHtml(d){
+  const total=d.sections.reduce((a,s)=>a+(s.rows?s.rows.length:0),0);
+  const srcs=(d.srcs||[]).length?`<div class="dsrc"><span class="kl" style="margin:0">Source</span>${d.srcs.map(srcChip).join('')}</div>`:'';
+  return `${srcs}<p class="dhow">${esc(d.how||'')}</p>${total>8?'<div class="dbar"><input id="dwQ" type="search" placeholder="Search these records..." autocomplete="off" aria-label="Search records"/></div>':''}${d.sections.map(sectionHtml).join('')}<div class="dfoot">${d.goto?`<button class="ghost primary" type="button" data-a="dgo">${esc(d.goto.label||'Open in the dashboard')}</button>`:''}<button class="ghost" type="button" data-a="dclose">Close</button></div>`;
+}
+function openDrill(key,trigger){
+  const d=drillBuild(key);
+  if(!d){toast('No data to show for this card');return;}
+  S.dr={key,d,trigger:trigger||null};
+  $('dwTitle').textContent=d.title;$('dwSub').textContent=d.sub||'';
+  $('dwBody').innerHTML=drillHtml(d);$('dwBody').scrollTop=0;
+  const w=$('dwr');w.classList.add('open');w.setAttribute('aria-hidden','false');document.body.classList.add('dw-open');
+  const x=$('dwX');if(x)x.focus();
+}
+function closeDrill(){
+  const w=$('dwr');if(!w||!w.classList.contains('open'))return;
+  w.classList.remove('open');w.setAttribute('aria-hidden','true');document.body.classList.remove('dw-open');
+  const t=S.dr&&S.dr.trigger;S.dr=null;
+  if(t&&document.contains(t)&&t.focus)try{t.focus({preventScroll:true});}catch(_){}
+}
+function drillFilter(val){
+  const q=String(val||'').trim().toLowerCase();
+  $('dwBody').querySelectorAll('.dsec').forEach(sec=>{
+    let n=0;sec.querySelectorAll('tbody tr').forEach(tr=>{const hide=!!q&&!tr.dataset.q.includes(q);tr.classList.toggle('hid',hide);if(!hide)n++;});
+    const c=sec.querySelector('[data-ct]');if(c)c.textContent=nf(n);
+  });
+}
+function drillCsv(i){
+  const d=S.dr&&S.dr.d,sec=d&&d.sections[i];if(!sec||!sec.rows||!sec.rows.length)return;
+  const csv=toCsv(sec.rows,sec.cols.map((c,j)=>[c.h,r=>c.csv?c.csv(r[j]):r[j]]));
+  download((S.model?S.model.domain+'-':'')+slug(sec.title)+'.csv','text/csv',csv);
+}
+function drillGo(){
+  const d=S.dr&&S.dr.d,g=d&&d.goto;if(!g)return;
+  closeDrill();
+  if(g.pane==='accounts'){S.accTab=g.tab||'employees';S.accF=g.f||'all';S.accQ='';S.accShown=25;rerenderAccounts();}
+  if(g.pane==='sites'){S.siteT=g.t||'all';S.siteQ=g.q||'';S.siteShown=30;rerenderSites();}
+  openPane(g.pane);
+  const bar=document.querySelector('#out .rtabs');if(bar&&bar.scrollIntoView)bar.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function trapFocus(e){
+  const p=document.querySelector('.dwr-panel');if(!p)return;
+  const f=[...p.querySelectorAll('button,input,select,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);
+  if(!f.length)return;
+  const first=f[0],last=f[f.length-1];
+  if(!p.contains(document.activeElement)){e.preventDefault();first.focus();return;}
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+}
+$('dwr').addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;
+  const a=t.dataset.a;
+  if(a==='dclose')closeDrill();else if(a==='dgo')drillGo();else if(a==='dcsv')drillCsv(Number(t.dataset.i));
+});
+$('dwr').addEventListener('input',e=>{if(e.target.id==='dwQ')drillFilter(e.target.value);});
 
 /* ============================================================
    MARKDOWN (safe: escape first, no raw HTML, no links)
@@ -1035,13 +1326,10 @@ function reportHtml(M,ctx){
   const sec=(tag,title,inner,flow)=>`<div class="sec${flow?' flow':''}"><div class="tag">// ${N()} ${tag}</div><h2>${title}</h2>${inner}</div>`;
   const s=[];
   s.push(sec('executive summary','Executive summary',summary));
-
   const hs=M.accounts?M.accounts.summary.employees:null,hmd=ctx.ai&&ctx.ai.health&&ctx.ai.health.md;
   s.push(sec('client health','Client health',`<div class="lead" style="border-left-color:${hui.c};background:#f7f8fa"><b style="color:${hui.c}">${esc(hui.l)}</b> &mdash; ${esc((M.health||{}).reason||'')}</div><div class="tiles">${t([hs?nf(hs.critical+hs.high):'-','Accounts to act on'],'#ff2e4c')}${t([hs?nf(hs.weakOrReused):'-','Weak or reused passwords'],'#c27800')}${t([hs?nf(hs.session):(I?nf(I.machinesWithCookies):'-'),'Stolen sessions'],'#ff6a1a')}${t([nf((M.sites||[]).length),'Leaked sites'],'#6b4de6')}</div>${hmd?`<div class="ai">${mdToHtml(hmd)}</div><p class="mu">AI-generated from the data in this report; verify before acting.</p>`:''}`,!!hmd));
-
   s.push(sec('key numbers','Key numbers',`<div class="tiles">${t([nf(M.counts.employees),'Employees'],'#ff2e4c')}${t([nf(M.counts.users),'Users / clients'],'#00a6d6')}${t([nf(M.counts.thirdParties),'Third parties'],'#c27800')}${t([nf(M.counts.total),'Total credentials'],'#6b4de6')}</div>${I?`<div class="tiles">${t([nf(I.sampled),'Infections in sample'],'#ff2e4c')}${t([I.recent.d30+' / '+I.recent.d90+' / '+I.recent.d365,'Last 30 / 90 / 365 days'],'#c27800')}${t([nf(I.cookiesTotal),'Session cookies'],'#ff6a1a')}${t([nf(I.uniqueEmployeeAccounts),'Employee accounts (sample)'],'#6b4de6')}</div>`:''}`));
   s.push(sec('risk score','Risk score',`${sc.factors.length?tbl(['Factor','Detail','Points'],sc.factors.map(f=>[esc(f.label),esc(f.detail),'+'+esc(f.points)])):'<p>No risk factors detected in the available data.</p>'}<p class="mu">${esc(sc.method)} It is a heuristic by Rochacrypt, not an official rating.</p>`));
-
   if(M.accounts&&M.accounts.employees.length){
     const E=M.accounts.employees,rows=E.slice(0,25).map(a=>[pill(a.priority),`<code>${esc(a.user)}</code>`,esc(a.lastSeen?fmtDate(a.lastSeen):'-'),esc(a.sites.slice(0,2).map(x=>x.host).join(', ')+(a.siteCount>2?' +'+(a.siteCount-2):'')),esc(pwText(a)),esc(ACT_SHORT.employee[a.priority])+((a.priority==='critical'||a.priority==='high')&&a.reasons.length?`<div class="mu">${esc(a.reasons.slice(0,2).join('; '))}</div>`:'')]);
     s.push(sec('accounts to act on','Employee accounts to act on',`<p>Accounts whose credentials were stolen, ordered by priority. Start with the critical and high priority accounts.</p>${tbl(['Priority','Account','Last seen','Sites','Password','Recommended action'],rows,[11,24,10,14,17,24])}${E.length>25?`<p class="mu">Showing the 25 highest priority of ${nf(E.length)} accounts. The full list is in the dashboard and in the CSV export.</p>`:''}<p class="mu">${M.accounts.revealed?'Account names are shown in full. Handle this report as confidential.':'Account names are partially masked in this report.'} Passwords are never included; the password column is a strength analysis.</p>`,true));
@@ -1156,6 +1444,7 @@ async function scanDomain(raw){
   const q=normDomain(raw!==undefined?raw:$('q').value);if(!q)return;
   $('q').value=q;
   if(!isDomain(q)){$('out').innerHTML=errHtml('Please enter a valid domain, e.g. example.com');return;}
+  closeDrill();
   $('go').disabled=true;S.model=null;S.ai={};S.qa=[];S.done=new Set();S.aiKind='executive';resetViewState();
   const stop=loading(['Collecting the exposure summary','Mapping accounts, sites and third parties','Analysing infections and passwords','Scoring risk and building the action plan']);
   try{
@@ -1169,7 +1458,7 @@ async function scanDomain(raw){
 }
 async function scanEmail(){
   const q=($('qe').value||'').trim();if(!q)return;
-  $('goE').disabled=true;S.model=null;
+  closeDrill();$('goE').disabled=true;S.model=null;
   const stop=loading(['Searching infections','Resolving affected sites']);
   try{const d=await api('type=email&q='+encodeURIComponent(q));S.last=d;stop();$('out').innerHTML=renderIdentity(d);}
   catch(e){stop();$('out').innerHTML=errHtml(e.message);}
@@ -1178,7 +1467,7 @@ async function scanEmail(){
 async function scanInvestigate(){
   const q=($('qi').value||'').trim();if(!q)return;
   if(!S.status.advanced){$('out').innerHTML=lockedModeCard();return;}
-  $('goI').disabled=true;S.model=null;
+  closeDrill();$('goI').disabled=true;S.model=null;
   const stop=loading(S.kind==='keyword'?['Searching URL patterns','Ranking domains']:['Searching infections','Resolving details']);
   try{const d=await api('type='+S.kind+'&q='+encodeURIComponent(q));S.last=d;stop();$('out').innerHTML=S.kind==='keyword'?renderHunt(d):renderIdentity(d);}
   catch(e){stop();$('out').innerHTML=errHtml(e.message);}
@@ -1187,7 +1476,7 @@ async function scanInvestigate(){
 async function scanPortfolio(){
   const q=($('qp').value||'').split(/[\s,;]+/).map(normDomain).filter(Boolean).join(',');if(!q)return;
   if(!S.status.advanced){$('out').innerHTML=lockedModeCard();return;}
-  $('goP').disabled=true;S.model=null;
+  closeDrill();$('goP').disabled=true;S.model=null;
   const stop=loading(['Fetching exposure summaries','Ranking domains']);
   try{const d=await api('type=portfolio&q='+encodeURIComponent(q));S.last=d;stop();$('out').innerHTML=renderPortfolio(d);}
   catch(e){stop();$('out').innerHTML=errHtml(e.message);}
@@ -1210,6 +1499,9 @@ async function refreshWatch(){
 function openPane(name){const root=$('out');root.querySelectorAll('.rtab').forEach(b=>b.classList.toggle('on',b.dataset.pane===name));root.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===name));}
 function updateProgress(){const M=S.model;if(!M)return;const n=(M.actions||[]).length;if($('prog'))$('prog').style.width=(n?Math.round(S.done.size/n*100):0)+'%';if($('progt'))$('progt').textContent=S.done.size+' of '+n+' done';}
 $('out').addEventListener('click',e=>{
+  /* any card / bar / chart segment with data-dr opens the "data behind it" drawer */
+  const dt=e.target.closest('[data-dr]');
+  if(dt&&!e.target.closest('.tip')&&!e.target.closest('[data-a]')){openDrill(dt.dataset.dr,dt);return;}
   const t=e.target.closest('[data-a],.rtab,.more');if(!t)return;
   const a=t.dataset.a,root=$('out');
   if(t.classList.contains('rtab')){openPane(t.dataset.pane);return;}
@@ -1267,7 +1559,11 @@ $('out').addEventListener('input',e=>{
   else if(id==='siteQ'){S.siteQ=e.target.value;S.siteShown=30;refreshSites();}
   else if(id==='huntQ'&&S.hunt)$('huntList').innerHTML=huntCards(huntRows(S.hunt,e.target.value));
 });
-$('out').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='askQ'){e.preventDefault();askAI(e.target.value);}});
+$('out').addEventListener('keydown',e=>{
+  const el=e.target;
+  if((e.key==='Enter'||e.key===' ')&&el.dataset&&el.dataset.dr&&el.tagName!=='BUTTON'){e.preventDefault();openDrill(el.dataset.dr,el);return;}
+  if(e.key==='Enter'&&el.id==='askQ'){e.preventDefault();askAI(el.value);}
+});
 $('recent').addEventListener('click',e=>{const t=e.target.closest('[data-a="open"]');if(t)openDomain(t.dataset.d);});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)setMode(b.dataset.mode);});
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setKind(b.dataset.kind);$('qi').value='';$('out').innerHTML='';}});
@@ -1282,7 +1578,9 @@ $('unlock').addEventListener('click',unlock);
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
 [['q',()=>scanDomain()],['qe',scanEmail],['qi',scanInvestigate],['qw',()=>$('goW').click()]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')fn();}));
 document.addEventListener('keydown',e=>{
-  if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')){e.preventDefault();const el=$(FOCUS[S.mode]);if(el)el.focus();}
+  if(e.key==='Escape'&&$('dwr').classList.contains('open')){e.preventDefault();closeDrill();return;}
+  if(e.key==='Tab'&&$('dwr').classList.contains('open'))trapFocus(e);
+  if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')&&!$('dwr').classList.contains('open')){e.preventDefault();const el=$(FOCUS[S.mode]);if(el)el.focus();}
 });
 
 /* ---------- init ---------- */
