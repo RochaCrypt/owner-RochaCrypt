@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#070809"/>
+<title>Exposure Radar - Alexandre Rocha</title>
+<meta name="description" content="Check whether a domain or email shows up in infostealer malware data, powered by Hudson Rock."/>
+<link rel="icon" type="image/png" href="/favicon.png"/>
+<link rel="apple-touch-icon" href="/favicon.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#070809;--surface:#0d1117;--surface2:#11161f;--elev:#151b26;--line:#1e2733;--line2:#2a3441;
+  --text:#eef2f6;--muted:#8b98a8;--faint:#5b6675;--red:#ff2e4c;--blue:#2e6bff;--green:#2ecc71;--amber:#ffb02e;--cyan:#00c2ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1100px 520px at 100% -10%,rgba(255,46,76,.13),transparent 55%),var(--bg);
+  color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1020px;margin:0 auto;padding:0 18px 70px}
+.topbar{position:sticky;top:0;z-index:70;background:rgba(7,8,9,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1020px;margin:0 auto;padding:0 18px;height:62px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:26px;width:auto;display:block}
+.brand span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;white-space:nowrap}
+.brand small{display:block;color:var(--red);font-family:'Fira Code',monospace;font-size:10.5px;font-weight:600}
+.spacer{flex:1}
+.back{border:1px solid var(--line2);border-radius:999px;padding:9px 16px;font-weight:600;font-size:13px;background:var(--surface);white-space:nowrap}
+.back:hover{border-color:var(--red);color:#fff}
+.hero{padding:34px 0 22px}
+.k{font-family:'Fira Code',monospace;color:var(--muted);font-size:12.5px;display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;background:var(--surface);margin-bottom:14px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5.5vw,42px);font-weight:700;letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#ff6a80);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+.hero-sub{color:var(--muted);font-size:15px;max-width:680px}
+.tabs{display:flex;gap:6px;margin:4px 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;width:fit-content;max-width:100%}
+.tab{cursor:pointer;padding:10px 20px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;border:none;background:transparent;font-family:inherit}
+.tab.on{background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(255,46,76,.35)}
+.tab:hover{color:#fff}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.field-label{color:var(--faint);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-family:'Fira Code',monospace;margin-bottom:7px;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1;min-width:220px;background:var(--surface2);border:1px solid var(--line2);border-radius:10px;padding:14px 15px;color:var(--text);font-size:15px;outline:none;font-family:'Fira Code',monospace}
+.row input:focus{border-color:var(--blue)}
+.btn{background:var(--red);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.6;cursor:default}
+.hint{color:var(--faint);font-size:12.5px;margin-top:10px}
+.notice{margin-top:14px;font-size:12.5px;color:var(--muted);background:var(--surface2);border:1px dashed var(--line2);border-radius:10px;padding:12px 14px}
+.err{color:#ff8a9b;font-size:14px;margin-top:14px}
+.loading{text-align:center;padding:36px 0;color:var(--muted);font-family:'Fira Code',monospace}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;margin-bottom:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#out{margin-top:18px}
+#out:empty{display:none}
+/* results */
+.res-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.res-head img{width:36px;height:36px;border-radius:9px;background:var(--surface2);border:1px solid var(--line2);object-fit:cover}
+.res-head h2{font-family:'Space Grotesk',sans-serif;font-size:20px;word-break:break-all}
+.badge{font-family:'Fira Code',monospace;font-size:11px;font-weight:700;letter-spacing:.4px;padding:5px 11px;border-radius:999px;text-transform:uppercase}
+.badge.bad{background:#ff2e4c;color:#fff}.badge.ok{background:#2ecc71;color:#06230f}.badge.warn{background:#ffb02e;color:#241700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-family:'Space Grotesk',sans-serif;font-size:26px;line-height:1.1}
+.kpi span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:.4px}
+.kpi.red b{color:var(--red)}.kpi.amber b{color:var(--amber)}.kpi.cyan b{color:var(--cyan)}
+.msg{font-size:14px;color:var(--text);background:var(--surface2);border-left:3px solid var(--red);border-radius:8px;padding:13px 15px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h3{font-size:14px;font-family:'Space Grotesk',sans-serif;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.box h3 small{color:var(--faint);font-family:'Fira Code',monospace;font-weight:500}
+.url-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}
+.url-row:first-of-type{border-top:none}
+.url-row .u{font-family:'Fira Code',monospace;word-break:break-all;color:#c9d3df}
+.url-row .n{font-family:'Fira Code',monospace;color:var(--amber);font-weight:600}
+.bar{grid-column:1 / -1;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.box.clients .bar i{background:var(--cyan)}
+.more{margin-top:8px;background:none;border:1px solid var(--line2);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.more:hover{color:#fff;border-color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ghost{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:10px 15px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.ghost:hover{border-color:var(--red)}
+pre.raw{display:none;margin-top:12px;background:#090d13;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:12px;font-family:'Fira Code',monospace;overflow:auto;max-height:320px;color:#c9d3df}
+pre.raw.open{display:block}
+.empty-note{color:var(--muted);font-size:13px;padding:6px 0}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <a href="/" class="brand" aria-label="rochacrypt home"><img src="/logo.png" alt="rochacrypt"/><span>RochaCrypt<small>Exposure Radar</small></span></a>
+  <div class="spacer"></div>
+  <a class="back" href="/">&larr; Back to home</a>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="k">root@rochacrypt:~# infostealer --lookup</div>
+    <h1>Exposure Radar</h1>
+    <p class="hero-sub">Check whether a domain or an email appears in data harvested by infostealer malware on infected machines. Intelligence provided by Hudson Rock.</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-mode="domain" role="tab">Domain exposure</button>
+    <button class="tab" data-mode="email" role="tab">Email check</button>
+  </div>
+
+  <div class="panel">
+    <span class="field-label" id="lbl">Domain</span>
+    <div class="row">
+      <input id="q" placeholder="example.com" autocomplete="off" spellcheck="false" maxlength="254"/>
+      <button class="btn" id="go">Scan</button>
+    </div>
+    <div class="hint" id="hint">Returns how many employees, customers and third parties have credentials seen in infostealer logs, plus the most exposed login URLs.</div>
+    <div class="notice">Use only for domains and emails you own or are authorised to assess. Results come from Hudson Rock's free public dataset and may be limited compared with the commercial API.</div>
+    <div id="out"></div>
+  </div>
+</div>
+
+<script>
+const API="/api/exposure";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n||0).toLocaleString('en-US');
+let mode='domain', last=null;
+
+const COPY={
+  domain:{lbl:'Domain',ph:'example.com',hint:'Returns how many employees, customers and third parties have credentials seen in infostealer logs, plus the most exposed login URLs.'},
+  email:{lbl:'Email address',ph:'name@example.com',hint:'Checks whether this email appears in an infostealer log. Only a summary is shown.'}
+};
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  mode=t.dataset.mode; $('lbl').textContent=COPY[mode].lbl; $('q').placeholder=COPY[mode].ph; $('hint').textContent=COPY[mode].hint;
+  $('q').value=''; $('out').innerHTML='';
+}));
+
+function urlBox(title,cls,list){
+  const items=(list||[]).slice().sort((a,b)=>(b.occurrence||0)-(a.occurrence||0));
+  if(!items.length) return `<div class="box ${cls}"><h3>${esc(title)}<small>0</small></h3><div class="empty-note">No URLs found.</div></div>`;
+  const max=Math.max(...items.map(i=>i.occurrence||0),1);
+  const row=i=>`<div class="url-row"><span class="u">${esc(i.url)}</span><span class="n">${nf(i.occurrence)}</span><div class="bar"><i style="width:${Math.max(3,Math.round((i.occurrence||0)/max*100))}%"></i></div></div>`;
+  const first=items.slice(0,8).map(row).join('');
+  const rest=items.slice(8).map(row).join('');
+  return `<div class="box ${cls}"><h3>${esc(title)}<small>${items.length} URLs</small></h3><div class="list">${first}</div>${rest?`<div class="list-rest" style="display:none">${rest}</div><button class="more" type="button">Show ${items.length-8} more</button>`:''}</div>`;
+}
+function wire(root,payload){
+  root.querySelectorAll('.more').forEach(b=>b.addEventListener('click',()=>{
+    const r=b.previousElementSibling; const open=r.style.display==='none'; r.style.display=open?'block':'none'; b.textContent=open?'Show less':'Show more';
+  }));
+  const raw=root.querySelector('pre.raw');
+  root.querySelector('[data-a="raw"]').addEventListener('click',()=>raw.classList.toggle('open'));
+  root.querySelector('[data-a="copy"]').addEventListener('click',e=>{navigator.clipboard.writeText(JSON.stringify(payload,null,2));e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy JSON',1500);});
+}
+function actions(){return `<div class="actions"><button class="ghost" data-a="raw" type="button">View raw data</button><button class="ghost" data-a="copy" type="button">Copy JSON</button></div><pre class="raw"></pre>`;}
+
+function renderDomain(p){
+  const d=p.result||{}; const dt=d.data||{};
+  const emp=d.employees||0, usr=d.users||0, tp=d.third_parties||0, tot=d.total||0;
+  const badge=tot>0?`<span class="badge bad">Exposure found</span>`:`<span class="badge ok">No exposure found</span>`;
+  const logo=d.logo?`<img src="${esc(d.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'"/>`:'';
+  return `<div class="res-head">${logo}<h2>${esc(p.query)}</h2>${badge}</div>
+    <div class="kpis">
+      <div class="kpi red"><b>${nf(emp)}</b><span>Employees</span></div>
+      <div class="kpi cyan"><b>${nf(usr)}</b><span>Users / clients</span></div>
+      <div class="kpi amber"><b>${nf(tp)}</b><span>Third parties</span></div>
+      <div class="kpi"><b>${nf(d.totalStealers)}</b><span>Stealers in dataset</span></div>
+    </div>
+    ${d.message?`<div class="msg">${esc(d.message)}</div>`:''}
+    <div class="cols">${urlBox('Employee login URLs','',dt.employees_urls)}${urlBox('Client login URLs','clients',dt.clients_urls)}</div>
+    ${actions()}`;
+}
+function renderEmail(p){
+  const d=p.result||{};
+  const list=Array.isArray(d.stealers)?d.stealers:null;
+  let badge='<span class="badge warn">Review result</span>', body='';
+  if(list){ badge=list.length?`<span class="badge bad">Compromised</span>`:`<span class="badge ok">Not found</span>`;
+    body=`<div class="kpis"><div class="kpi red"><b>${nf(list.length)}</b><span>Infections matched</span></div></div>`; }
+  return `<div class="res-head"><h2>${esc(p.query)}</h2>${badge}</div>${body}
+    ${d.message?`<div class="msg">${esc(d.message)}</div>`:''}${actions()}`;
+}
+async function scan(){
+  const q=$('q').value.trim(); if(!q) return;
+  $('go').disabled=true; $('out').innerHTML='<div class="loading"><div class="spin"></div><div>Querying infostealer intelligence...</div></div>';
+  try{
+    const r=await fetch(API+'?type='+mode+'&q='+encodeURIComponent(q));
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Request failed');
+    last=d; $('out').innerHTML=mode==='domain'?renderDomain(d):renderEmail(d);
+    $('out').querySelector('pre.raw').textContent=JSON.stringify(d.result,null,2);
+    wire($('out'),d.result);
+  }catch(e){ $('out').innerHTML='<p class="err">'+esc(e.message)+'</p>'; }
+  $('go').disabled=false;
+}
+$('go').addEventListener('click',scan);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')scan();});
+</script>
+</body>
+</html>
