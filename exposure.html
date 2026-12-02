@@ -4,39 +4,24 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="theme-color" content="#070809"/>
-<meta name="robots" content="noindex"/>
-<meta name="referrer" content="no-referrer"/>
-<title>Exposure Radar | RochaCrypt</title>
-<meta name="description" content="Infostealer exposure intelligence for domains and identities, with action plans and AI-generated reports."/>
+<title>Exposure Radar - Alexandre Rocha</title>
+<meta name="description" content="Check whether a domain or email shows up in infostealer malware data, powered by Hudson Rock."/>
 <link rel="icon" type="image/png" href="/favicon.png"/>
 <link rel="apple-touch-icon" href="/favicon.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
-:root{--bg:#07080b;--surface:#0d1117;--surface2:#11161f;--elev:#151b26;--line:#1b2431;--line2:#28313f;
-  --text:#e9eef4;--muted:#8a97a7;--faint:#5b6675;--red:#ff2e4c;--blue:#2e6bff;--green:#2ecc71;--amber:#ffb02e;--cyan:#00c2ff;--purple:#8a63ff;--orange:#ff6a1a;--nav-h:62px}
+:root{--bg:#070809;--surface:#0d1117;--surface2:#11161f;--elev:#151b26;--line:#1e2733;--line2:#2a3441;
+  --text:#eef2f6;--muted:#8b98a8;--faint:#5b6675;--red:#ff2e4c;--blue:#2e6bff;--green:#2ecc71;--amber:#ffb02e;--cyan:#00c2ff}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:120px}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+body{background:radial-gradient(1100px 520px at 100% -10%,rgba(255,46,76,.13),transparent 55%),var(--bg);
+  color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;
   padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
 a{color:inherit;text-decoration:none}
-button{font-family:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 18px 90px;position:relative;z-index:2}
-
-/* brand background (same language as the main site) */
-.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.bgfx .grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(255,46,76,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,46,76,.045) 1px,transparent 1px);background-size:46px 46px;mask:radial-gradient(1200px 700px at 50% -5%,#000,transparent 72%);-webkit-mask:radial-gradient(1200px 700px at 50% -5%,#000,transparent 72%)}
-.bgfx .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
-.bgfx .b1{width:520px;height:520px;left:-140px;top:-160px;background:radial-gradient(circle,rgba(255,46,76,.5),transparent 65%);animation:d1 22s ease-in-out infinite}
-.bgfx .b2{width:480px;height:480px;right:-160px;top:60px;background:radial-gradient(circle,rgba(138,99,255,.34),transparent 65%);animation:d2 26s ease-in-out infinite}
-@keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,70px)}}
-@keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(-70px,50px)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}html{scroll-behavior:auto}}
-
-/* top bar */
-.topbar{position:sticky;top:0;z-index:70;background:rgba(9,11,15,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.topbar-in{max-width:1120px;margin:0 auto;padding:0 18px;height:var(--nav-h);display:flex;align-items:center;gap:12px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 18px 70px}
+.topbar{position:sticky;top:0;z-index:70;background:rgba(7,8,9,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1020px;margin:0 auto;padding:0 18px;height:62px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{height:26px;width:auto;display:block}
 .brand span{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;white-space:nowrap}
@@ -44,990 +29,170 @@ button{font-family:inherit}
 .spacer{flex:1}
 .back{border:1px solid var(--line2);border-radius:999px;padding:9px 16px;font-weight:600;font-size:13px;background:var(--surface);white-space:nowrap}
 .back:hover{border-color:var(--red);color:#fff}
-
-/* hero */
-.hero{padding:34px 0 18px}
-.k{font-family:'Fira Code',monospace;color:var(--muted);font-size:12.5px;display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;background:rgba(13,17,23,.7);margin-bottom:14px}
-h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5.6vw,48px);font-weight:700;letter-spacing:-.8px;line-height:1.08;background:linear-gradient(180deg,#fff 40%,#ff8a9b);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
-.hero-sub{color:var(--muted);font-size:15.5px;max-width:760px}
-.caps{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.cap{display:inline-flex;align-items:center;gap:7px;font-family:'Fira Code',monospace;font-size:11.5px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:5px 11px;background:rgba(13,17,23,.7)}
-.cap i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
-.cap.on{color:#c9f3dc;border-color:rgba(46,204,113,.45)}.cap.on i{background:var(--green);box-shadow:0 0 8px var(--green)}
-.cap.warn{color:#ffe3b0;border-color:rgba(255,176,46,.45)}.cap.warn i{background:var(--amber)}
-
-/* mode bar */
-.modes{display:flex;gap:6px;margin:6px 0 16px;background:rgba(13,17,23,.85);border:1px solid var(--line);border-radius:14px;padding:5px;width:fit-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.modes::-webkit-scrollbar{display:none}
-.mode{cursor:pointer;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;border:none;background:transparent;display:inline-flex;gap:8px;align-items:center}
-.mode.on{background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(255,46,76,.35)}
-.mode:hover{color:#fff}
-.mode .lk{font-size:11px;opacity:.75}
-.mode .ct{font-family:'Fira Code',monospace;font-size:10.5px;background:rgba(255,255,255,.12);border-radius:999px;padding:1px 7px}
-
-/* panel */
-.panel{background:linear-gradient(165deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:18px;padding:22px}
-.mp{display:none}.mp.on{display:block}
+.hero{padding:34px 0 22px}
+.k{font-family:'Fira Code',monospace;color:var(--muted);font-size:12.5px;display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;background:var(--surface);margin-bottom:14px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,5.5vw,42px);font-weight:700;letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#ff6a80);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+.hero-sub{color:var(--muted);font-size:15px;max-width:680px}
+.tabs{display:flex;gap:6px;margin:4px 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;width:fit-content;max-width:100%}
+.tab{cursor:pointer;padding:10px 20px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;border:none;background:transparent;font-family:inherit}
+.tab.on{background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(255,46,76,.35)}
+.tab:hover{color:#fff}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
 .field-label{color:var(--faint);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-family:'Fira Code',monospace;margin-bottom:7px;display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-.row input,.row textarea,.lockrow input{flex:1;min-width:220px;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:15px 16px;color:var(--text);font-size:16px;outline:none;font-family:'Fira Code',monospace}
-.row textarea{resize:vertical;min-height:92px;font-size:14px}
-.row input:focus,.row textarea:focus,.lockrow input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(46,107,255,.15)}
-.btn{background:var(--red);color:#fff;border:none;border-radius:12px;padding:14px 26px;font-weight:700;cursor:pointer;font-size:14.5px;white-space:nowrap}
+.row input{flex:1;min-width:220px;background:var(--surface2);border:1px solid var(--line2);border-radius:10px;padding:14px 15px;color:var(--text);font-size:15px;outline:none;font-family:'Fira Code',monospace}
+.row input:focus{border-color:var(--blue)}
+.btn{background:var(--red);color:#fff;border:none;border-radius:10px;padding:13px 22px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit}
 .btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.6;cursor:default}
-.btn.sec{background:transparent;border:1px solid var(--line2);color:var(--text)}.btn.sec:hover{border-color:var(--red)}
 .hint{color:var(--faint);font-size:12.5px;margin-top:10px}
-.notice{margin-top:14px;font-size:12.5px;color:var(--muted);background:var(--bg);border:1px dashed var(--line2);border-radius:10px;padding:12px 14px}
-.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.chiprow:empty{display:none}
-.chiprow .lbl{font-size:11.5px;color:var(--faint);font-family:'Fira Code',monospace}
-.rc{cursor:pointer;display:inline-flex;gap:7px;align-items:center;font-family:'Fira Code',monospace;font-size:12px;color:#c9d3df;border:1px solid var(--line2);border-radius:999px;padding:5px 11px 5px 6px;background:var(--bg)}
-.rc:hover{border-color:var(--red);color:#fff}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.seg button{cursor:pointer;border:1px solid var(--line2);background:var(--bg);color:var(--muted);border-radius:999px;padding:8px 15px;font-weight:600;font-size:13px}
-.seg button.on{background:rgba(255,46,76,.14);border-color:var(--red);color:#fff}
-.lockrow{display:none;margin-bottom:16px;padding:14px;border:1px solid rgba(255,176,46,.4);background:rgba(255,176,46,.06);border-radius:12px}
-.lockrow.show{display:block}
-.lockrow .t{font-size:13px;color:#ffe3b0;margin-bottom:10px;font-weight:600}
-.lockrow .row input{padding:12px 14px;font-size:14px}
-.lockrow .msg2{font-size:12.5px;color:#ff8a9b;margin-top:8px;min-height:16px}
-.err{color:#ff8a9b;font-size:14px;margin:14px 0 0}
-#out{margin-top:20px}#out:empty{display:none}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0b0f15;border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;z-index:90;box-shadow:0 14px 40px rgba(0,0,0,.5)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-
-/* loading */
-.loading{padding:34px 10px;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--muted);font-family:'Fira Code',monospace;font-size:13px}
-.spin{width:24px;height:24px;border:3px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite}
+.notice{margin-top:14px;font-size:12.5px;color:var(--muted);background:var(--surface2);border:1px dashed var(--line2);border-radius:10px;padding:12px 14px}
+.err{color:#ff8a9b;font-size:14px;margin-top:14px}
+.loading{text-align:center;padding:36px 0;color:var(--muted);font-family:'Fira Code',monospace}
+.spin{display:inline-block;width:22px;height:22px;border:3px solid var(--line2);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;margin-bottom:10px}
 @keyframes sp{to{transform:rotate(360deg)}}
-.steps{display:grid;gap:6px;min-width:260px}
-.stp{opacity:.4;padding-left:20px;position:relative}
-.stp:before{content:"";position:absolute;left:4px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--line2)}
-.stp.now{opacity:1;color:var(--text)}.stp.now:before{background:var(--red);box-shadow:0 0 8px var(--red)}
-.stp.done{opacity:.8}.stp.done:before{background:var(--green)}
-
-/* common */
-.badge{font-family:'Fira Code',monospace;font-size:11px;font-weight:700;letter-spacing:.4px;padding:5px 11px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+#out{margin-top:18px}
+#out:empty{display:none}
+/* results */
+.res-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.res-head img{width:36px;height:36px;border-radius:9px;background:var(--surface2);border:1px solid var(--line2);object-fit:cover}
+.res-head h2{font-family:'Space Grotesk',sans-serif;font-size:20px;word-break:break-all}
+.badge{font-family:'Fira Code',monospace;font-size:11px;font-weight:700;letter-spacing:.4px;padding:5px 11px;border-radius:999px;text-transform:uppercase}
 .badge.bad{background:#ff2e4c;color:#fff}.badge.ok{background:#2ecc71;color:#06230f}.badge.warn{background:#ffb02e;color:#241700}
-.badge.lv-critical{background:#ff2e4c;color:#fff}.badge.lv-high{background:#ff6a1a;color:#fff}.badge.lv-medium{background:#ffb02e;color:#241700}.badge.lv-low{background:#2ecc71;color:#06230f}.badge.lv-none{background:var(--line2);color:var(--text)}
-.badge.t-employee{background:rgba(255,46,76,.16);color:#ff8a9b;border:1px solid rgba(255,46,76,.45)}
-.badge.t-user{background:rgba(0,194,255,.14);color:#7fe0ff;border:1px solid rgba(0,194,255,.4)}
-.badge.t-third_party{background:rgba(255,176,46,.14);color:#ffcd70;border:1px solid rgba(255,176,46,.4)}
-.badge.t-unknown{background:var(--surface2);color:var(--muted);border:1px solid var(--line2)}
-.tagchip{display:inline-block;font-family:'Fira Code',monospace;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,176,46,.45);color:#ffcd70;background:rgba(255,176,46,.1);white-space:nowrap}
-.tagchip.crit{border-color:rgba(255,46,76,.5);color:#ff8a9b;background:rgba(255,46,76,.1)}
-.msg{font-size:14px;background:var(--surface2);border-left:3px solid var(--red);border-radius:8px;padding:13px 15px;margin-bottom:14px}
-.msg.info{border-left-color:var(--blue)}.msg.good{border-left-color:var(--green)}
-.empty-note{color:var(--muted);font-size:13px;padding:8px 0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card h3{font-family:'Space Grotesk',sans-serif;font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.card h3 small{color:var(--faint);font-family:'Fira Code',monospace;font-weight:500;font-size:11.5px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
-.gap{margin-top:14px}
-.more{margin-top:10px;background:none;border:1px solid var(--line2);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
-.more:hover{color:#fff;border-color:var(--red)}
-.ghost{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
-.ghost:hover{border-color:var(--red)}.ghost:disabled{opacity:.5;cursor:default}
-.ghost.primary{background:var(--red);border-color:var(--red);color:#fff}.ghost.primary:hover{filter:brightness(1.08)}
-.ghost.on{border-color:var(--amber);color:#ffe3b0}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.privacy{font-size:12px;color:var(--faint);margin:6px 0 14px}
-.av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;font:700 13px 'Space Grotesk',sans-serif;color:#fff;background:hsl(var(--h),55%,34%);flex:0 0 auto}
-.av.lg{width:46px;height:46px;border-radius:12px;font-size:21px}
-.tip{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line2);color:var(--muted);font:600 10px 'Fira Code',monospace;cursor:help;position:relative;margin-left:6px;vertical-align:middle;text-transform:none;letter-spacing:0}
-.tip:hover,.tip:focus{color:#fff;border-color:var(--red);outline:none}
-.tip:hover:after,.tip:focus:after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:230px;background:#0b0f15;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;color:var(--text);font:400 12px/1.45 Inter,sans-serif;z-index:40;box-shadow:0 12px 30px rgba(0,0,0,.55);text-align:left;white-space:normal}
-
-/* dashboard */
-.dh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-.dh h2{font-family:'Space Grotesk',sans-serif;font-size:24px;word-break:break-all}
-.dh .sub{color:var(--muted);font-size:12px;font-family:'Fira Code',monospace}
-.dh .grow{flex:1;min-width:200px}
-.top{display:grid;grid-template-columns:260px 1fr;gap:14px;margin-bottom:16px}
-@media(max-width:860px){.top{grid-template-columns:1fr}}
-.scorecard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-svg.ring{width:150px;height:150px}
-svg.ring .rt{fill:none;stroke:var(--line);stroke-width:10}
-svg.ring .rv{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .9s ease}
-svg.ring .rn{fill:var(--text);font:700 34px 'Space Grotesk',sans-serif;text-anchor:middle}
-svg.ring .rl{font:700 10px 'Fira Code',monospace;text-anchor:middle;letter-spacing:.8px}
-.scorecard .lbl{font-size:12px;color:var(--muted)}
-.scorecard .pn{font-size:11px;color:var(--faint)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.top .kpis{grid-template-columns:repeat(auto-fit,minmax(122px,1fr));align-content:start}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden}
-.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kc,var(--line2))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}
 .kpi b{display:block;font-family:'Space Grotesk',sans-serif;font-size:26px;line-height:1.1}
-.kpi span{display:block;font-size:11px;color:var(--muted);margin-top:4px;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:.4px}
-.kpi em{display:block;font-style:normal;font-size:11.5px;color:var(--faint);margin-top:2px}
-.kpi.red{--kc:var(--red)}.kpi.red b{color:var(--red)}.kpi.amber{--kc:var(--amber)}.kpi.amber b{color:var(--amber)}.kpi.cyan{--kc:var(--cyan)}.kpi.cyan b{color:var(--cyan)}.kpi.purple{--kc:var(--purple)}.kpi.purple b{color:#b9a3ff}
-.kpi.sm b{font-size:19px;line-height:1.25;padding-top:4px}
-.rtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:16px;position:sticky;top:var(--nav-h);background:rgba(7,8,9,.92);backdrop-filter:blur(8px);z-index:20}
-.rtabs::-webkit-scrollbar{display:none}
-.rtab{cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-weight:700;font-size:13.5px;padding:12px 14px;white-space:nowrap;display:inline-flex;gap:7px;align-items:center}
-.rtab:hover{color:#fff}.rtab.on{color:#fff;border-bottom-color:var(--red)}
-.rtab .ct{font-family:'Fira Code',monospace;font-size:10.5px;color:var(--faint);background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
-.pane{display:none}.pane.on{display:block}
-.trend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;border:1px solid var(--line2);background:var(--surface);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:13px}
-.trend b{font-family:'Fira Code',monospace}
-.up{color:#ff8a9b}.down{color:#7ee2a8}.flat{color:var(--muted)}
-
-/* bars + lists */
-.hb{margin-bottom:10px}
-.hl{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:4px}
-.hl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hl b{font-family:'Fira Code',monospace;color:var(--amber);font-weight:600}
-.bar{height:5px;background:var(--line);border-radius:5px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--red);border-radius:5px}
-.bar.cy i{background:var(--cyan)}.bar.pu i{background:var(--purple)}.bar.am i{background:var(--amber)}.bar.gr i{background:var(--green)}
-.urow{padding:9px 0;border-top:1px solid var(--line);font-size:13px}
-.urow:first-child{border-top:none}
-.urow .l1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.urow .u{font-family:'Fira Code',monospace;word-break:break-all;color:#c9d3df;font-size:12.5px}
-.urow .n{font-family:'Fira Code',monospace;color:var(--amber);font-weight:700;white-space:nowrap}
-.urow .l2{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}
-.urow .bar{flex:1;min-width:80px}
-.urow .meta{font-size:11px;color:var(--faint);font-family:'Fira Code',monospace}
-.cp{cursor:pointer;background:none;border:none;color:var(--faint);font-size:12px;padding:0 4px}.cp:hover{color:#fff}
-svg.tl{width:100%;height:auto;display:block}
-svg.tl rect{fill:var(--red);opacity:.85}svg.tl rect:hover{opacity:1}
-svg.tl .ax{fill:var(--faint);font:10px 'Fira Code',monospace}
-.factor{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
-.factor:first-child{border-top:none}.factor small{display:block;color:var(--faint);font-size:11.5px}.factor b{font-family:'Fira Code',monospace;color:var(--amber);white-space:nowrap}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.filters input,.filters select{background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;font-family:'Fira Code',monospace}
-.filters input{flex:1;min-width:180px}.filters input:focus,.filters select:focus{border-color:var(--blue)}
-.locked{text-align:center;padding:28px 16px;color:var(--muted);border:1px dashed var(--line2);border-radius:14px;background:var(--surface)}
-.locked b{display:block;color:var(--text);margin-bottom:4px;font-family:'Space Grotesk',sans-serif;font-size:15px}
-
-/* action plan */
-.plan-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
-.progress{flex:1;min-width:140px;height:8px;background:var(--line);border-radius:8px;overflow:hidden}
-.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ff8a9b);width:0;transition:width .35s}
-.plan-h .pt{font-family:'Fira Code',monospace;font-size:12px;color:var(--muted)}
-.pg{margin-top:14px}
-.pg h4{font-size:11.5px;font-family:'Fira Code',monospace;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;display:flex;gap:8px;align-items:center}
-.pg h4 i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.act{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--surface2);cursor:pointer}
-.act:hover{border-color:var(--line2)}
-.act input{margin-top:4px;width:17px;height:17px;accent-color:var(--red);flex:0 0 auto;cursor:pointer}
-.act .tt{font-size:13.5px;font-weight:600}.act .wy{font-size:12.5px;color:var(--muted);margin-top:2px}
-.act .ev{display:inline-block;margin-top:5px;font-family:'Fira Code',monospace;font-size:11px;color:#ffcd70}
-.act.done{opacity:.55}.act.done .tt{text-decoration:line-through}
-
-/* infections */
-details.inf{background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
-details.inf summary{cursor:pointer;list-style:none;padding:13px 15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px;font-weight:600}
-details.inf summary::-webkit-details-marker{display:none}
-details.inf summary:before{content:'\25B8';color:var(--red);transition:.15s}
-details.inf[open] summary:before{transform:rotate(90deg)}
-details.inf summary .sm{color:var(--muted);font-weight:400;font-family:'Fira Code',monospace;font-size:12px}
-.inf-body{padding:0 15px 15px;border-top:1px solid var(--line)}
-.kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0 4px}
-.kv{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.kl{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--faint);font-family:'Fira Code',monospace;margin-bottom:3px}
-.kvv{display:block;font-size:13px;color:var(--text);word-break:break-word}
-.kvv .chip{display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);background:var(--surface2);font-family:'Fira Code',monospace;font-size:11.5px;color:#c9d3df}
-.site-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
-.site-row:first-of-type{border-top:none}
-.site-row .d{font-family:'Fira Code',monospace;word-break:break-all;font-weight:600}
-.site-row .d small{display:block;color:var(--faint);font-weight:400;font-size:11px;margin-top:2px}
-.site-row .c{font-family:'Fira Code',monospace;color:var(--amber);font-weight:700;white-space:nowrap}
-.site-row .t{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:620px){.site-row{grid-template-columns:1fr auto}.site-row .t{grid-column:1 / -1;justify-content:flex-start}}
-.cred{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
-.cred:first-of-type{border-top:none}.cred .u{font-family:'Fira Code',monospace;word-break:break-all;color:#c9d3df;grid-column:1 / -1}
-.cred .l{font-family:'Fira Code',monospace;color:var(--muted)}.cred .l b{color:var(--text);font-weight:600}
-
-/* portfolio + hunt + watchlist */
-.tbl{width:100%;border-collapse:collapse;font-size:13px}
-.tbl th{font-family:'Fira Code',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--faint);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer;white-space:nowrap}
-.tbl th:hover{color:#fff}
-.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.tbl tr.rowlink{cursor:pointer}.tbl tr.rowlink:hover td{background:var(--elev)}
-.tbl td.num{font-family:'Fira Code',monospace;text-align:right;white-space:nowrap}
-.tbl .dom{display:flex;gap:10px;align-items:center;font-family:'Fira Code',monospace;font-weight:600}
-.tbw{overflow-x:auto}
-.mini{display:flex;align-items:center;gap:8px;min-width:120px}.mini .bar{flex:1}.mini b{font-family:'Fira Code',monospace;font-size:12px;min-width:24px}
-.hcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-.hcard .hh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.hcard .hh .dom{font-family:'Fira Code',monospace;font-weight:600;display:flex;gap:10px;align-items:center}
-.hcard .us{margin-top:8px;display:grid;gap:5px}
-.hcard .us div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:'Fira Code',monospace;font-size:12px;color:#c9d3df;word-break:break-all}
-.wl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
-.wl .dm{display:flex;gap:10px;align-items:center;font-family:'Fira Code',monospace;font-weight:600;min-width:200px;flex:1}
-.wl .nums{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
-.wl .nums b{color:var(--text);font-family:'Fira Code',monospace}
-svg.sp{width:90px;height:26px}
-svg.sp polyline{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-
-/* reports tab */
-.kinds{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.kind{cursor:pointer;flex:1;min-width:190px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--text)}
-.kind b{display:block;font-family:'Space Grotesk',sans-serif;font-size:14.5px;margin-bottom:2px}
-.kind span{font-size:12px;color:var(--muted)}
-.kind:hover{border-color:var(--line2)}.kind.on{border-color:var(--red);background:rgba(255,46,76,.08)}
-.aihead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.aihead select{background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;color:var(--text);font-size:13px;font-weight:600;outline:none}
-.aist{color:var(--muted);font-size:12.5px;font-family:'Fira Code',monospace}
-.doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:80px}
-.doc:empty{display:none}
-.doc h1,.doc h2,.doc h3,.doc h4{font-family:'Space Grotesk',sans-serif;background:none;-webkit-text-fill-color:initial;color:var(--text);letter-spacing:0}
-.doc h1{font-size:22px;margin:0 0 10px}.doc h2{font-size:17px;margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}.doc h2:first-child{margin-top:0}.doc h3{font-size:14.5px;margin:16px 0 6px}
-.doc p{margin:8px 0;font-size:14px;color:#d5dde6}.doc ul,.doc ol{margin:8px 0 8px 22px;font-size:14px;color:#d5dde6}.doc li{margin:4px 0}
-.doc strong{color:#fff}.doc code{font-family:'Fira Code',monospace;font-size:12.5px;background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
-.doc hr{border:none;border-top:1px solid var(--line);margin:16px 0}
-.doc .tw{overflow-x:auto;margin:10px 0}.doc table{border-collapse:collapse;width:100%;font-size:13px}
-.doc th,.doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.doc th{background:var(--surface2);font-family:'Space Grotesk',sans-serif}
-.doc .tk{list-style:none;margin-left:0}.doc .tk li{display:flex;gap:9px;align-items:flex-start}.doc .tk li:before{content:"";width:13px;height:13px;border:1.5px solid var(--faint);border-radius:4px;margin-top:4px;flex:0 0 auto}
-.cursor{display:inline-block;width:8px;height:15px;background:var(--red);margin-left:3px;vertical-align:-2px;animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
-.askbox{margin-top:18px}
-.askbox .row input{font-size:14px;padding:13px 14px}
-.qa{margin-top:12px;display:grid;gap:10px}
-.qa .q{font-size:13px;color:#ffcd70;font-family:'Fira Code',monospace;margin-bottom:6px}
-.aifoot{font-size:11.5px;color:var(--faint);margin-top:10px}
-.exp{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.kpi span{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:.4px}
+.kpi.red b{color:var(--red)}.kpi.amber b{color:var(--amber)}.kpi.cyan b{color:var(--cyan)}
+.msg{font-size:14px;color:var(--text);background:var(--surface2);border-left:3px solid var(--red);border-radius:8px;padding:13px 15px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.box{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h3{font-size:14px;font-family:'Space Grotesk',sans-serif;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.box h3 small{color:var(--faint);font-family:'Fira Code',monospace;font-weight:500}
+.url-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}
+.url-row:first-of-type{border-top:none}
+.url-row .u{font-family:'Fira Code',monospace;word-break:break-all;color:#c9d3df}
+.url-row .n{font-family:'Fira Code',monospace;color:var(--amber);font-weight:600}
+.bar{grid-column:1 / -1;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.box.clients .bar i{background:var(--cyan)}
+.more{margin-top:8px;background:none;border:1px solid var(--line2);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.more:hover{color:#fff;border-color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ghost{background:transparent;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:10px 15px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.ghost:hover{border-color:var(--red)}
+pre.raw{display:none;margin-top:12px;background:#090d13;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:12px;font-family:'Fira Code',monospace;overflow:auto;max-height:320px;color:#c9d3df}
+pre.raw.open{display:block}
+.empty-note{color:var(--muted);font-size:13px;padding:6px 0}
 </style>
 </head>
 <body>
-<div class="bgfx" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="grid"></div></div>
-
 <div class="topbar"><div class="topbar-in">
   <a href="/" class="brand" aria-label="rochacrypt home"><img src="/logo.png" alt="rochacrypt"/><span>RochaCrypt<small>Exposure Radar</small></span></a>
   <div class="spacer"></div>
   <a class="back" href="/">&larr; Back to home</a>
 </div></div>
 
-<main class="wrap">
-  <header class="hero">
-    <div class="k">root@rochacrypt:~# ./exposure-radar --scan</div>
+<div class="wrap">
+  <div class="hero">
+    <div class="k">root@rochacrypt:~# infostealer --lookup</div>
     <h1>Exposure Radar</h1>
-    <p class="hero-sub">Find out whether your domain or an identity shows up in data stolen by infostealer malware: who is exposed, which services were hit, how recent it is, and exactly what to do next. Scan, compare, track and export a branded report.</p>
-    <div class="caps" id="caps"></div>
-  </header>
+    <p class="hero-sub">Check whether a domain or an email appears in data harvested by infostealer malware on infected machines. Intelligence provided by Hudson Rock.</p>
+  </div>
 
-  <nav class="modes" role="tablist" aria-label="Modes" id="modes">
-    <button class="mode on" data-mode="domain" role="tab">Domain</button>
-    <button class="mode" data-mode="email" role="tab">Email</button>
-    <button class="mode" data-mode="investigate" role="tab">Investigate<span class="lk" id="lkI"></span></button>
-    <button class="mode" data-mode="portfolio" role="tab">Portfolio<span class="lk" id="lkP"></span></button>
-    <button class="mode" data-mode="watchlist" role="tab">Watchlist<span class="ct" id="wlCt"></span></button>
-  </nav>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-mode="domain" role="tab">Domain exposure</button>
+    <button class="tab" data-mode="email" role="tab">Email check</button>
+  </div>
 
-  <section class="panel" id="panel">
-    <div class="lockrow" id="lockrow">
-      <div class="t">Protected access: enter the access code to continue.</div>
-      <div class="row"><input id="code" type="password" placeholder="Access code" autocomplete="off" maxlength="120"/><button class="btn sec" id="unlock" type="button">Unlock</button></div>
-      <div class="msg2" id="lockmsg"></div>
+  <div class="panel">
+    <span class="field-label" id="lbl">Domain</span>
+    <div class="row">
+      <input id="q" placeholder="example.com" autocomplete="off" spellcheck="false" maxlength="254"/>
+      <button class="btn" id="go">Scan</button>
     </div>
-
-    <div class="mp on" id="p-domain">
-      <label class="field-label" for="q">Domain</label>
-      <div class="row"><input id="q" placeholder="example.com" autocomplete="off" spellcheck="false" maxlength="254"/><button class="btn" id="go" type="button">Scan domain</button></div>
-      <div class="chiprow" id="recent"></div>
-      <div class="hint">Employees, clients and third parties exposed, sensitive access points, malware profile, risk score, an action plan and AI reports.</div>
-    </div>
-
-    <div class="mp" id="p-email">
-      <label class="field-label" for="qe">Email address</label>
-      <div class="row"><input id="qe" placeholder="name@example.com" autocomplete="off" spellcheck="false" maxlength="254"/><button class="btn" id="goE" type="button">Check email</button></div>
-      <div class="hint">Lists the infections where this identity was found and, when available, which sites and accounts were affected.</div>
-    </div>
-
-    <div class="mp" id="p-investigate">
-      <div class="seg" id="seg" role="group" aria-label="Investigation type">
-        <button class="on" data-kind="username" type="button">Username</button>
-        <button data-kind="ip" type="button">IP / range</button>
-        <button data-kind="keyword" type="button">URL keyword</button>
-      </div>
-      <label class="field-label" for="qi" id="lblI">Username</label>
-      <div class="row"><input id="qi" placeholder="admin_user" autocomplete="off" spellcheck="false" maxlength="120"/><button class="btn" id="goI" type="button">Investigate</button></div>
-      <div class="hint" id="hintI"></div>
-    </div>
-
-    <div class="mp" id="p-portfolio">
-      <label class="field-label" for="qp">Domains (one per line or comma separated, up to 25)</label>
-      <div class="row"><textarea id="qp" placeholder="example.com&#10;example.org" spellcheck="false"></textarea></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="goP" type="button">Compare domains</button><button class="btn sec" id="fillW" type="button">Use my watchlist</button></div>
-      <div class="hint">Ranks the domains by exposure so you can see where to act first. Click a row to open the full analysis.</div>
-    </div>
-
-    <div class="mp" id="p-watchlist">
-      <label class="field-label" for="qw">Add a domain to your watchlist</label>
-      <div class="row"><input id="qw" placeholder="example.com" autocomplete="off" spellcheck="false" maxlength="254"/><button class="btn" id="goW" type="button">Add</button><button class="btn sec" id="refW" type="button">Refresh all</button></div>
-      <div class="hint">Your watchlist and scan history stay in this browser only. Each refresh records a snapshot so you can see trends.</div>
-    </div>
-
-    <div class="notice">Use only for domains and identities you own or are authorised to assess. Passwords and cookie values are never displayed, and usernames, IPs and computer names are masked.</div>
-  </section>
-
-  <div id="out"></div>
-</main>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="hint" id="hint">Returns how many employees, customers and third parties have credentials seen in infostealer logs, plus the most exposed login URLs.</div>
+    <div class="notice">Use only for domains and emails you own or are authorised to assess. Results come from Hudson Rock's free public dataset and may be limited compared with the commercial API.</div>
+    <div id="out"></div>
+  </div>
+</div>
 
 <script>
 const API="/api/exposure";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString('en-US');
-const fmtDate=iso=>{if(!iso)return'-';const d=new Date(iso);return isNaN(d)?esc(iso):d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});};
-const ago=iso=>{if(!iso)return'';const d=(Date.now()-new Date(iso))/864e5;if(isNaN(d))return'';if(d<1)return'today';if(d<31)return Math.floor(d)+'d ago';if(d<365)return Math.floor(d/30)+'mo ago';return (d/365).toFixed(1)+'y ago';};
-const hostOf=u=>{try{return new URL(u).hostname}catch(_){return''}};
-const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h%360;};
-const avatar=(d,big)=>`<span class="av${big?' lg':''}" style="--h:${hue(d)}">${esc(String(d||'?').charAt(0).toUpperCase())}</span>`;
-const LEVELS={critical:{c:'#ff2e4c',l:'Critical'},high:{c:'#ff6a1a',l:'High'},medium:{c:'#ffb02e',l:'Medium'},low:{c:'#2ecc71',l:'Low'},none:{c:'#5b6675',l:'None'}};
-const levelOf=v=>v>=70?'critical':v>=45?'high':v>=20?'medium':v>0?'low':'none';
-const CRIT_TAGS=['VPN / Remote access','SSO / Identity','Email','Admin / Management','File transfer','DevOps / Code'];
-const PRIO={immediate:{l:'Immediate (0-72h)',c:'#ff2e4c'},short:{l:'Short term (up to 30 days)',c:'#ffb02e'},ongoing:{l:'Ongoing',c:'#2e6bff'}};
-const TIPS={employees:'Corporate accounts whose credentials were typed on an infected computer and stolen by malware.',users:'Customer or public accounts for your services found in the same stolen data.',third:'Credentials of your employees for external services (SaaS, code hosting and similar) taken from infected machines.',total:'Employees, users and third-party credentials found.',score:'Rochacrypt heuristic from 0 to 100, based on the factors listed in Overview. It is not an official rating.',cookies:'Session cookies let an attacker reuse a logged-in session, often bypassing MFA.',sample:'Detailed infection data covers a sample of the most recent infections.',last:'Most recent date an employee credential for this domain was stolen.'};
-const tip=k=>`<span class="tip" tabindex="0" data-tip="${esc(TIPS[k]||'')}">?</span>`;
+let mode='domain', last=null;
 
-const S={mode:'domain',kind:'username',model:null,last:null,prev:null,done:new Set(),ai:{},aiKind:'executive',qa:[],busy:false,logo:null,pf:null,hunt:null,
-  authed:false,status:{known:false,locked:false,deep:false,ai:false,advanced:false}};
-
-/* normalise what the user typed: URL / www / path / port / uppercase */
-function normDomain(v){let s=String(v||'').trim().toLowerCase();s=s.replace(/^[a-z]+:\/\//,'').replace(/^www\./,'');s=s.split(/[\/?#]/)[0].replace(/:\d+$/,'').replace(/\.$/,'');return s;}
-const isDomain=s=>/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(s);
-
-/* ---------- local storage (this browser only) ---------- */
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(_){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(_){}}};
-const getRecent=()=>ls.get('xr_recent',[]),getWatch=()=>ls.get('xr_watch',[]),getHist=()=>ls.get('xr_hist',{});
-function addRecent(d){const r=getRecent().filter(x=>x!==d);r.unshift(d);ls.set('xr_recent',r.slice(0,8));renderRecent();}
-function renderRecent(){const r=getRecent();$('recent').innerHTML=r.length?'<span class="lbl">Recent</span>'+r.map(d=>`<span class="rc" role="button" tabindex="0" data-a="open" data-d="${esc(d)}">${avatar(d)}${esc(d)}</span>`).join(''):'';}
-const isWatched=d=>getWatch().includes(d);
-function toggleWatch(d){let w=getWatch();if(w.includes(d)){w=w.filter(x=>x!==d);toast('Removed from watchlist');}else{if(w.length>=12){toast('Watchlist is full (12)');return false;}w.unshift(d);toast('Added to watchlist');}ls.set('xr_watch',w);updateCounts();return true;}
-function snapOf(M){return{t:new Date().toISOString(),s:M.score.value,e:M.counts.employees,u:M.counts.users,p:M.counts.thirdParties};}
-function lastSnap(d){const h=getHist()[d];return h&&h.length?h[h.length-1]:null;}
-function pushSnap(d,M){const all=getHist();const h=all[d]||[];h.push(snapOf(M));all[d]=h.slice(-12);const keys=Object.keys(all);if(keys.length>40)delete all[keys[0]];ls.set('xr_hist',all);}
-function updateCounts(){const n=getWatch().length;$('wlCt').textContent=n?String(n):'';}
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),1900);}
-const copyText=(t,msg)=>{
-  const done=()=>toast(msg||'Copied');
-  const fallback=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.select();const okc=document.execCommand('copy');ta.remove();okc?done():toast('Copy failed');}catch(_){toast('Copy failed');}};
-  try{navigator.clipboard.writeText(t).then(done,fallback);}catch(_){fallback();}
+const COPY={
+  domain:{lbl:'Domain',ph:'example.com',hint:'Returns how many employees, customers and third parties have credentials seen in infostealer logs, plus the most exposed login URLs.'},
+  email:{lbl:'Email address',ph:'name@example.com',hint:'Checks whether this email appears in an infostealer log. Only a summary is shown.'}
 };
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  mode=t.dataset.mode; $('lbl').textContent=COPY[mode].lbl; $('q').placeholder=COPY[mode].ph; $('hint').textContent=COPY[mode].hint;
+  $('q').value=''; $('out').innerHTML='';
+}));
 
-/* ---------- access + capabilities ---------- */
-const getCode=()=>{try{return sessionStorage.getItem('xr_code')||''}catch(_){return''}};
-const setCode=v=>{try{sessionStorage.setItem('xr_code',v)}catch(_){}};
-function hdrs(h){const el=$('code'),c=(el&&el.value&&el.value.trim())||getCode();if(c)setCode(c);return c?Object.assign({},h,{'x-access-code':c}):(h||{});}
-function updateLock(){$('lockrow').classList.toggle('show',!!(S.status.locked&&!S.authed));}
-function renderCaps(){
-  const s=S.status;if(!s.known){$('caps').innerHTML='';return;}
-  const cap=(cls,label)=>`<span class="cap ${cls}"><i></i>${esc(label)}</span>`;
-  let h='';
-  if(!(s.locked&&!S.authed)){h+=cap(s.deep?'on':'warn','Deep analysis: '+(s.deep?'ON':'LIMITED'))+cap(s.ai?'on':'warn','AI analyst: '+(s.ai?'ON':'OFF'));}
-  if(s.locked)h+=cap('on','Protected access');
-  $('caps').innerHTML=h;
+function urlBox(title,cls,list){
+  const items=(list||[]).slice().sort((a,b)=>(b.occurrence||0)-(a.occurrence||0));
+  if(!items.length) return `<div class="box ${cls}"><h3>${esc(title)}<small>0</small></h3><div class="empty-note">No URLs found.</div></div>`;
+  const max=Math.max(...items.map(i=>i.occurrence||0),1);
+  const row=i=>`<div class="url-row"><span class="u">${esc(i.url)}</span><span class="n">${nf(i.occurrence)}</span><div class="bar"><i style="width:${Math.max(3,Math.round((i.occurrence||0)/max*100))}%"></i></div></div>`;
+  const first=items.slice(0,8).map(row).join('');
+  const rest=items.slice(8).map(row).join('');
+  return `<div class="box ${cls}"><h3>${esc(title)}<small>${items.length} URLs</small></h3><div class="list">${first}</div>${rest?`<div class="list-rest" style="display:none">${rest}</div><button class="more" type="button">Show ${items.length-8} more</button>`:''}</div>`;
 }
-const LOCK_SVG='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="locked"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-function updateModes(){const adv=S.status.advanced;$('lkI').innerHTML=adv?'':LOCK_SVG;$('lkP').innerHTML=adv?'':LOCK_SVG;}
-async function loadStatus(){
-  try{
-    const r=await fetch(API+'?type=status',{headers:hdrs({})});const d=await r.json().catch(()=>({}));
-    if(r.status===401){S.status.known=true;S.status.locked=true;S.authed=false;$('lockmsg').textContent='Access code incorrect.';}
-    else if(r.ok){S.status={known:true,locked:!!d.locked,deep:!!d.deep,ai:!!d.ai,advanced:!!d.advanced};S.authed=!d.locked||('deep' in d);if(S.authed)$('lockmsg').textContent='';}
-  }catch(_){}
-  renderCaps();updateLock();updateModes();
+function wire(root,payload){
+  root.querySelectorAll('.more').forEach(b=>b.addEventListener('click',()=>{
+    const r=b.previousElementSibling; const open=r.style.display==='none'; r.style.display=open?'block':'none'; b.textContent=open?'Show less':'Show more';
+  }));
+  const raw=root.querySelector('pre.raw');
+  root.querySelector('[data-a="raw"]').addEventListener('click',()=>raw.classList.toggle('open'));
+  root.querySelector('[data-a="copy"]').addEventListener('click',e=>{navigator.clipboard.writeText(JSON.stringify(payload,null,2));e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy JSON',1500);});
 }
-async function unlock(){setCode(($('code').value||'').trim());await loadStatus();if(S.authed){toast('Unlocked');if(S.mode==='investigate'||S.mode==='portfolio')setMode(S.mode);}else if(!$('lockmsg').textContent)$('lockmsg').textContent='Access code incorrect.';}
-async function api(qs,opts){
-  opts=opts||{};
-  const r=await fetch(API+'?'+qs,{method:opts.method||'GET',headers:hdrs(opts.headers||{}),body:opts.body});
-  const d=await r.json().catch(()=>({}));
-  if(r.status===401){S.status.locked=true;S.authed=false;updateLock();}
-  if(!r.ok)throw new Error(d.error||'Request failed');
-  if(S.status.locked&&!S.authed){S.authed=true;updateLock();loadStatus();}
-  return d;
-}
-
-/* ---------- modes ---------- */
-const MODES=['domain','email','investigate','portfolio','watchlist'];
-const KIND_COPY={
-  username:{lbl:'Username',ph:'admin_user',hint:'Find infections where a login name was used. Results are masked; passwords are never shown.'},
-  ip:{lbl:'IP address or IPv4 range',ph:'203.0.113.9  or  203.0.113.0/24',hint:'Find infected machines seen from an IP or a range (prefix /21 to /32). Useful to check your own network egress.'},
-  keyword:{lbl:'URL keyword',ph:'webmail',hint:'Find domains with stolen credentials for URLs that contain a keyword such as webmail, rdweb, citrix or vpn.'}
-};
-const FOCUS={domain:'q',email:'qe',investigate:'qi',portfolio:'qp',watchlist:'qw'};
-function needsAdv(m){return m==='investigate'||m==='portfolio';}
-function lockedModeCard(){
-  const s=S.status;let t='Advanced modes need protected access.',d='';
-  if(s.locked&&!S.authed){t='Enter the access code to unlock this mode.';d='Use the field above.';}
-  else if(!s.locked){t='This mode is not enabled on this deployment.';d='The site owner can enable protected access to use investigation and portfolio tools.';}
-  else if(!s.deep){t='This mode needs detailed analysis.';d='Detailed analysis is not enabled on this deployment.';}
-  return `<div class="locked"><b>${esc(t)}</b>${esc(d)}</div>`;
-}
-function setMode(m){
-  S.mode=m;
-  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
-  MODES.forEach(x=>$('p-'+x).classList.toggle('on',x===m));
-  $('out').innerHTML='';
-  if(m==='watchlist')renderWatchlist();
-  else if(needsAdv(m)&&!S.status.advanced)$('out').innerHTML=lockedModeCard();
-  setKind(S.kind);
-}
-function setKind(k){
-  S.kind=k;const c=KIND_COPY[k];
-  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));
-  $('lblI').textContent=c.lbl;$('qi').placeholder=c.ph;$('hintI').textContent=c.hint;
-}
-
-/* ============================================================
-   building blocks (pure functions returning strings)
-   ============================================================ */
-const chips=a=>(Array.isArray(a)&&a.length)?a.map(x=>`<span class="chip">${esc(typeof x==='string'?x:JSON.stringify(x))}</span>`).join(''):'';
-const kv=(l,v)=>(v==null||v===''||(Array.isArray(v)&&!v.length))?'':`<div class="kv"><span class="kl">${esc(l)}</span><span class="kvv">${Array.isArray(v)?chips(v):esc(v)}</span></div>`;
-const TYPE_LABEL={employee:'Employee',user:'User',third_party:'Third party',unknown:'Unknown'};
-const typeBadge=t=>{const k=TYPE_LABEL[t]?t:'unknown';return `<span class="badge t-${k}">${TYPE_LABEL[k]}</span>`;};
-const tagChip=t=>t?`<span class="tagchip${CRIT_TAGS.includes(t)?' crit':''}">${esc(t)}</span>`:'';
-const levelBadge=l=>`<span class="badge lv-${esc(l)}">${esc((LEVELS[l]||LEVELS.none).l)}</span>`;
-const lockedCard=(title,why)=>`<div class="locked"><b>${esc(title)}</b>${esc(why)}</div>`;
-const NEED_DETAIL='Detailed analysis is not enabled on this deployment, so this section is unavailable.';
-const errHtml=m=>'<p class="err">'+esc(m)+'</p>';
-const kpi=(cls,val,label,note,tk)=>`<div class="kpi ${cls}"><b>${val}</b><span>${esc(label)}${tk?tip(tk):''}</span>${note?`<em>${esc(note)}</em>`:''}</div>`;
-function bars(items,cls){
-  if(!items||!items.length)return '<div class="empty-note">No data.</div>';
-  const max=Math.max(...items.map(i=>i.count),1);
-  return items.map(i=>`<div class="hb"><div class="hl"><span title="${esc(i.name)}">${esc(i.name)}</span><b>${nf(i.count)}</b></div><div class="bar ${cls||''}"><i style="width:${Math.max(3,Math.round(i.count/max*100))}%"></i></div></div>`).join('');
-}
-function urlRows(list,opts){
-  opts=opts||{};const max=Math.max(...(list||[]).map(i=>i.occurrence||0),1),lim=opts.limit||10;
-  const row=i=>`<div class="urow"><div class="l1"><span class="u">${esc(i.url||i.domain)}</span><span class="n">${nf(i.occurrence)}<button class="cp" type="button" data-a="cpu" data-v="${esc(i.url||i.domain)}" title="Copy">&#10697;</button></span></div><div class="l2">${tagChip(i.tag)}${opts.showType&&i.type?typeBadge(i.type):''}<div class="bar ${opts.cls||''}"><i style="width:${Math.max(3,Math.round((i.occurrence||0)/max*100))}%"></i></div>${i.lastUploaded?`<span class="meta">${esc(ago(i.lastUploaded))}</span>`:''}</div></div>`;
-  if(!list||!list.length)return '<div class="empty-note">No URLs found.</div>';
-  const first=list.slice(0,lim).map(row).join(''),rest=list.slice(lim).map(row).join('');
-  return `<div class="list">${first}</div>${rest?`<div class="list-rest" style="display:none">${rest}</div><button class="more" type="button">Show ${list.length-lim} more</button>`:''}`;
-}
-function scoreRing(sc){
-  const L=LEVELS[sc.level]||LEVELS.none,C=2*Math.PI*52,v=Math.max(0,Math.min(100,Number(sc.value)||0)),off=C*(1-v/100);
-  return `<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Exposure score ${v} of 100"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rv" style="stroke:${L.c};stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="60" class="rn">${v}</text><text x="60" y="78" class="rl" style="fill:${L.c}">${L.l.toUpperCase()}</text></svg>`;
-}
-function timeline(tl){
-  if(!tl||!tl.length)return '<div class="empty-note">No timeline data.</div>';
-  const W=600,H=150,pad=18,n=tl.length,max=Math.max(...tl.map(t=>t.count),1),bw=(W-pad*2)/n;
-  const rects=tl.map((t,i)=>{const h=Math.max(2,Math.round(t.count/max*(H-pad*2-10))),x=pad+i*bw,y=H-pad-h;return `<rect x="${(x+1).toFixed(1)}" y="${y}" width="${Math.max(2,bw-2).toFixed(1)}" height="${h}" rx="2"><title>${esc(t.month)}: ${nf(t.count)}</title></rect>`;}).join('');
-  return `<svg class="tl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Infections per month">${rects}<text x="${pad}" y="${H-3}" class="ax">${esc(tl[0].month)}</text><text x="${W-pad}" y="${H-3}" class="ax" text-anchor="end">${esc(tl[n-1].month)}</text></svg>`;
-}
-function spark(vals){
-  if(!vals||vals.length<2)return '<svg class="sp" viewBox="0 0 90 26"></svg>';
-  const max=Math.max(...vals,1),min=Math.min(...vals,0),r=max-min||1,step=90/(vals.length-1);
-  const pts=vals.map((v,i)=>(i*step).toFixed(1)+','+(24-((v-min)/r)*22).toFixed(1)).join(' ');
-  return `<svg class="sp" viewBox="0 0 90 26" role="img" aria-label="Score trend"><polyline points="${pts}"/></svg>`;
-}
-const delta=(n,inv)=>{n=Number(n)||0;if(!n)return '<b class="flat">&plusmn;0</b>';const up=n>0;return `<b class="${up?'up':'down'}">${up?'+':'&minus;'}${nf(Math.abs(n))}</b>`;};
-function toCsv(rows,cols){
-  const cell=v=>{let s=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
-  return [cols.map(c=>cell(c[0])).join(',')].concat(rows.map(r=>cols.map(c=>cell(c[1](r))).join(','))).join('\n');
-}
-
-/* ============================================================
-   DOMAIN DASHBOARD
-   ============================================================ */
-function trendBanner(M,prev){
-  if(!prev)return '';
-  const dE=M.counts.employees-prev.e,dU=M.counts.users-prev.u,dS=M.score.value-prev.s;
-  const sc=dS>0?'up':dS<0?'down':'flat';
-  return `<div class="trend"><span>Since your last scan on <b>${fmtDate(prev.t)}</b> (${esc(ago(prev.t))}):</span><span>Employees ${delta(dE)}</span><span>Users ${delta(dU)}</span><span>Score <b class="flat">${prev.s}</b> &rarr; <b class="${sc}">${M.score.value}</b></span></div>`;
-}
-function planHtml(M){
-  const acts=M.actions||[];if(!acts.length)return '';
-  const grp=p=>acts.filter(a=>a.priority===p);
-  const sec=p=>{const g=grp(p);if(!g.length)return '';return `<div class="pg"><h4><i style="background:${PRIO[p].c}"></i>${esc(PRIO[p].l)}</h4>${g.map(a=>`<label class="act${S.done.has(a.id)?' done':''}" data-id="${esc(a.id)}"><input type="checkbox" data-a="chk" data-id="${esc(a.id)}"${S.done.has(a.id)?' checked':''}/><div><div class="tt">${esc(a.title)}</div><div class="wy">${esc(a.why)}</div>${a.evidence?`<span class="ev">${esc(a.evidence)}</span>`:''}</div></label>`).join('')}</div>`;};
-  return `<div class="card gap" id="plan"><h3>Action plan<small>tick items as you complete them</small></h3><div class="plan-h"><div class="progress"><i id="prog" style="width:${Math.round(S.done.size/acts.length*100)}%"></i></div><span class="pt" id="progt">${S.done.size} of ${acts.length} done</span></div>${sec('immediate')}${sec('short')}${sec('ongoing')}</div>`;
-}
-function paneOverview(M){
-  const I=M.infections,sc=M.score;
-  const factors=sc.factors.length?sc.factors.map(f=>`<div class="factor"><span>${esc(f.label)}<small>${esc(f.detail)}</small></span><b>+${f.points}</b></div>`).join(''):'<div class="empty-note">No risk factors detected in the available data.</div>';
-  const crit=[].concat(M.urls.employees||[],M.assets.filter(a=>a.type==='employee')).filter(x=>CRIT_TAGS.includes(x.tag));
-  const seen=new Set(),critList=crit.filter(x=>{if(seen.has(x.url))return false;seen.add(x.url);return true;}).sort((a,b)=>b.occurrence-a.occurrence).slice(0,8);
-  const notes=(M.notes||[]).map(n=>`<div class="msg info">${esc(n)}</div>`).join('');
-  const clean=M.counts.total===0?'<div class="msg good">No exposure found for this domain in the available data. Keep monitoring: new infections appear daily.</div>':'';
-  return `${trendBanner(M,S.prev)}${notes}${clean}${planHtml(M)}
-  <div class="grid2 gap"><div class="card"><h3>Why this score<small>${sc.partial?'based on limited data':'heuristic 0-100'}</small></h3>${factors}<div class="privacy" style="margin:10px 0 0">${esc(sc.method)}</div></div>
-  <div class="card"><h3>Sensitive access points exposed<small>${critList.length}</small></h3>${critList.length?urlRows(critList,{limit:8}):'<div class="empty-note">No VPN, SSO, email, admin, file-transfer or DevOps access points found among exposed employee URLs.</div>'}</div></div>
-  <div class="grid2 gap"><div class="card"><h3>Infections over time<small>${I?'sample of '+nf(I.sampled):'n/a'}${tip('sample')}</small></h3>${I?timeline(I.timeline):lockedCard('Timeline unavailable',NEED_DETAIL)}${I&&I.hasMore?'<div class="privacy" style="margin:8px 0 0">More infections exist than the sample shows.</div>':''}</div>
-  <div class="card"><h3>Recency<small>infections in sample</small></h3>${I?`<div class="kpis"><div class="kpi red"><b>${nf(I.recent.d30)}</b><span>Last 30 days</span></div><div class="kpi amber"><b>${nf(I.recent.d90)}</b><span>Last 90 days</span></div><div class="kpi cyan"><b>${nf(I.recent.d365)}</b><span>Last 12 months</span></div></div><div class="privacy" style="margin:10px 0 0">First seen ${fmtDate(I.firstSeen)} &middot; last seen ${fmtDate(I.lastSeen)}</div>`:lockedCard('Recency unavailable',NEED_DETAIL)}</div></div>
-  <div class="grid3 gap"><div class="card"><h3>Stealer families</h3>${I?bars(I.byFamily):'<div class="empty-note">n/a</div>'}</div><div class="card"><h3>Operating systems</h3>${I?bars(I.byOs,'cy'):'<div class="empty-note">n/a</div>'}</div><div class="card"><h3>Antivirus on infected machines</h3>${I?bars(I.byAv,'am'):'<div class="empty-note">n/a</div>'}</div></div>`;
-}
-function empFiltered(M,q,sort){
-  q=String(q||'').toLowerCase();
-  let l=(M.urls.employees||[]).filter(u=>!q||u.url.toLowerCase().includes(q)||(u.tag||'').toLowerCase().includes(q));
-  if(sort==='alpha')l=l.slice().sort((a,b)=>a.url.localeCompare(b.url));
-  else if(sort==='tag')l=l.slice().sort((a,b)=>(b.tag?1:0)-(a.tag?1:0)||b.occurrence-a.occurrence);
-  return l;
-}
-function paneEmployees(M){
-  const I=M.infections;
-  const acc=I&&I.employeeAccounts.length?I.employeeAccounts.map(a=>`<div class="urow"><div class="l1"><span class="u">${esc(a.user)}</span><span class="n">${nf(a.count)} cred.</span></div><div class="l2"><span class="meta">last seen ${fmtDate(a.last)} ${esc(ago(a.last))}</span></div></div>`).join(''):`<div class="empty-note">${I?'No employee accounts in the sample.':'Unavailable without detailed analysis.'}</div>`;
-  const ck=I?`<div class="kpis" style="margin-bottom:14px"><div class="kpi red"><b>${nf(I.uniqueEmployeeAccounts)}</b><span>Unique accounts in sample</span></div><div class="kpi amber"><b>${nf(I.cookiesTotal)}</b><span>Session cookies stolen${tip('cookies')}</span><em>${nf(I.machinesWithCookies)} machine(s)</em></div></div>${I.cookieDomains.length?`<div class="card" style="margin-bottom:14px"><h3>Services with stolen session cookies</h3>${bars(I.cookieDomains,'am')}<div class="privacy" style="margin:6px 0 0">Stolen sessions can bypass MFA. Cookie values are never shown.</div></div>`:''}`:'';
-  const l=empFiltered(M,'','hits');
-  return `${ck}<div class="grid2"><div class="card"><h3>Employee login URLs<small id="empCt">${nf(l.length)} of ${nf(M.urls.employees.length)}</small></h3><div class="filters"><input id="empQ" placeholder="Filter by URL or tag (vpn, email...)" autocomplete="off"/><select id="empS" aria-label="Sort"><option value="hits">Most hits</option><option value="tag">Sensitive first</option><option value="alpha">A to Z</option></select></div><div id="empList">${urlRows(l,{limit:10})}</div></div><div class="card"><h3>Exposed accounts (masked)<small>top ${I?I.employeeAccounts.length:0}</small></h3>${acc}</div></div>`;
-}
-function paneClients(M){return `<div class="card"><h3>Client / user login URLs<small>${nf(M.urls.users.length)} URLs &middot; ${nf(M.counts.users)} credentials</small></h3>${urlRows(M.urls.users,{limit:15,cls:'cy'})}</div>`;}
-function paneThird(M){
-  if(!M.coverage.thirdParty)return lockedCard('Third-party exposure unavailable',NEED_DETAIL)+(M.counts.thirdParties?`<div class="msg info" style="margin-top:12px">${nf(M.counts.thirdParties)} third-party credential(s) were found, but the services are not available in this mode.</div>`:'');
-  const rows=M.thirdPartyDomains.map(t=>`<div class="urow"><div class="l1"><span class="u">${esc(t.domain)}</span><span class="n">${nf(t.occurrence)}</span></div><div class="l2"><span class="meta">${nf(t.urls)} URL(s) &middot; top: ${esc(t.topUrl)}</span></div></div>`).join('');
-  return `<div class="msg info">External services where your employees' credentials were stolen from infected machines. A compromised third-party account can become a supply-chain entry point.</div><div class="card"><h3>Third-party services<small>${nf(M.thirdPartyDomains.length)} services</small></h3>${rows||'<div class="empty-note">None found.</div>'}</div>`;
-}
-function assetRows(M,q,type,limit){
-  q=String(q||'').toLowerCase();
-  const list=M.assets.filter(a=>(type==='all'||a.type===type)&&(!q||a.url.toLowerCase().includes(q)||(a.tag||'').toLowerCase().includes(q)));
-  const shown=list.slice(0,limit);
-  return {html:shown.length?urlRows(shown,{limit:shown.length,showType:true}):'<div class="empty-note">No assets match your filters.</div>',total:list.length,shown:shown.length};
-}
-function paneAssets(M){
-  if(!M.coverage.assets)return lockedCard('Asset discovery unavailable',NEED_DETAIL);
-  const r=assetRows(M,'','all',50);
-  return `<div class="filters"><input id="asQ" placeholder="Filter by URL or tag (vpn, email, sso...)" autocomplete="off"/><select id="asT" aria-label="Type"><option value="all">All types</option><option value="employee">Employees</option><option value="user">Users</option></select></div><div class="card"><h3>Discovered assets<small id="asCt">${nf(r.shown)} of ${nf(r.total)}${M.assetsHasMore?'+':''}</small></h3><div id="asList">${r.html}</div></div>`;
-}
-function infectionCardDomain(i,idx){
-  return `<details class="inf"${idx===0?' open':''}><summary>${fmtDate(i.date)}<span class="sm">${esc(ago(i.date))}${i.family?' &middot; '+esc(i.family):''}${i.os?' &middot; '+esc(i.os):''}</span>${i.employeeCreds?`<span class="badge t-employee">${nf(i.employeeCreds)} employee</span>`:''}${i.clientCreds?`<span class="badge t-user">${nf(i.clientCreds)} user</span>`:''}${i.cookies?`<span class="badge t-third_party">${nf(i.cookies)} cookies</span>`:''}</summary>
-  <div class="inf-body"><div class="kvs">${kv('Compromised on',fmtDate(i.date))}${kv('Stealer family',i.family)}${kv('Operating system',i.os)}${kv('Computer (masked)',i.computer)}${kv('IP (masked)',i.ip)}${kv('Antivirus',i.av)}${kv('Employee at',i.employeeAt)}${kv('Client at',i.clientAt)}${kv('Installed software',i.software?nf(i.software)+' programs':'')}</div></div></details>`;
-}
-function paneInfections(M){
-  const I=M.infections;if(!I)return lockedCard('Infection details unavailable',NEED_DETAIL);
-  const sw=I.software.length?`<div class="card" style="margin-bottom:14px"><h3>Software on infected machines<small>top ${I.software.length}</small></h3>${bars(I.software,'pu')}</div>`:'';
-  return `${sw}<div class="privacy">Showing the ${nf(I.list.length)} most recent of ${nf(I.sampled)} sampled infections${I.hasMore?' (more exist)':''}. IPs and computer names are masked.</div>${I.list.map(infectionCardDomain).join('')||'<div class="empty-note">No infections returned.</div>'}`;
-}
-const KIND_INFO={executive:['Executive brief','One page for leadership: risk, numbers and decisions.'],technical:['Technical analysis','For SOC and IR: findings, attack paths and detection ideas.'],playbook:['Remediation plan','Phased checklist: contain, remediate and sustain.']};
-const ASK_CHIPS=['What is the most urgent exposure?','What should we fix in the next 72 hours?','Which services are most likely to be abused?'];
-function paneReports(M){
-  const s=S.status,off=s.known&&!s.ai;
-  const cur=S.ai[S.aiKind];
-  return `${off?'<div class="msg info">The AI analyst is not enabled on this deployment. The action plan and the branded report below still work.</div>':''}
-  <div class="kinds" role="group" aria-label="Report type">${Object.keys(KIND_INFO).map(k=>`<button class="kind${S.aiKind===k?' on':''}" data-a="kind" data-kind="${k}" type="button"><b>${esc(KIND_INFO[k][0])}</b><span>${esc(KIND_INFO[k][1])}</span></button>`).join('')}</div>
-  <div class="aihead"><select id="rLang" aria-label="Report language"><option>English</option><option selected>Portugu\u00eas</option><option>Espa\u00f1ol</option></select><button class="ghost primary" id="aiGo" data-a="gen" type="button"${off?' disabled':''}>Generate with AI</button><span class="aist" id="aiSt"></span></div>
-  <div class="doc" id="aiOut">${cur&&cur.md?mdToHtml(cur.md):''}</div>
-  <div class="askbox"><span class="field-label">Ask the AI about this domain</span><div class="row"><input id="askQ" placeholder="e.g. Which exposed service should we protect first?" maxlength="300" autocomplete="off"/><button class="btn sec" id="askGo" data-a="ask" type="button"${off?' disabled':''}>Ask</button></div><div class="chiprow">${ASK_CHIPS.map(c=>`<span class="rc" role="button" tabindex="0" data-a="askchip" data-q="${esc(c)}">${esc(c)}</span>`).join('')}</div><div class="qa" id="askOut">${qaHtml()}</div></div>
-  <div class="exp"><span class="field-label">Export</span><div class="actions"><button class="ghost primary" data-a="open-report" type="button">Open branded report</button><button class="ghost" data-a="dl-html" type="button">Download HTML</button><button class="ghost" data-a="dl-md" type="button">Download Markdown</button><button class="ghost" data-a="print" type="button">Print / Save as PDF</button><button class="ghost" data-a="copy-md" type="button">Copy as text</button></div></div>
-  <div class="aifoot">AI-generated from the data above. It can contain mistakes; verify before acting. Only masked, aggregated data is used.</div>`;
-}
-const qaHtml=()=>S.qa.map(x=>`<div class="card"><div class="q">${esc(x.q)}</div><div class="doc" style="border:none;padding:0;background:none;min-height:0">${mdToHtml(x.a)}</div></div>`).join('');
+function actions(){return `<div class="actions"><button class="ghost" data-a="raw" type="button">View raw data</button><button class="ghost" data-a="copy" type="button">Copy JSON</button></div><pre class="raw"></pre>`;}
 
 function renderDomain(p){
-  const M=p.result,sc=M.score,L=LEVELS[sc.level]||LEVELS.none,I=M.infections,ov=M.overview;
-  const lastEmp=(ov&&ov.lastEmployeeCompromised)||(I&&I.lastEmployeeCompromise)||null;
-  const cov=[['basic','Basic'],['summary','Summary'],['thirdParty','Third-party'],['assets','Assets'],['infections','Infections']].filter(x=>M.coverage[x[0]]).map(x=>x[1]).join(' \u00b7 ');
-  const tabs=[['overview','Overview',''],['employees','Employees',nf(M.counts.employees)],['clients','Clients',nf(M.counts.users)],['third','Third parties',nf(M.counts.thirdParties)],['assets','Assets',M.coverage.assets?nf(M.assetsTotal)+(M.assetsHasMore?'+':''):''],['infections','Infections',I?nf(I.sampled):''],['reports','Reports','']];
-  const w=isWatched(M.domain);
-  return `<div class="dash">
-  <div class="dh">${avatar(M.domain,true)}<div class="grow"><h2>${esc(M.domain)}</h2><div class="sub">${esc(cov)}</div></div><span class="badge lv-${esc(sc.level)}">${esc(L.l)} exposure</span>
-    <div class="actions"><button class="ghost${w?' on':''}" data-a="watch" data-d="${esc(M.domain)}" type="button">${w?'\u2605 Watching':'\u2606 Watch'}</button><button class="ghost" data-a="share" type="button">Share link</button><button class="ghost primary" data-a="to-reports" type="button">Report</button><button class="ghost" data-a="json" type="button">JSON</button></div></div>
-  <div class="top"><div class="card scorecard">${scoreRing(sc)}<div class="lbl">Exposure score${tip('score')}</div><div class="pn">${sc.partial?'Partial: enable detailed analysis for a full score':'Heuristic, 0-100'}</div></div>
-  <div class="kpis">${kpi('red',nf(M.counts.employees),'Employees','compromised','employees')}${kpi('cyan',nf(M.counts.users),'Users / clients','compromised','users')}${kpi('amber',nf(M.counts.thirdParties),'Third parties','credentials','third')}${kpi('purple',nf(M.counts.total),'Total credentials','','total')}${kpi('sm',lastEmp?esc(fmtDate(lastEmp)):'-','Last employee compromise',lastEmp?ago(lastEmp):'','last')}${M.counts.stealersInDataset!=null?kpi('sm',nf(M.counts.stealersInDataset),'Infections tracked'):''}</div></div>
-  <nav class="rtabs" role="tablist">${tabs.map((t,i)=>`<button class="rtab${i===0?' on':''}" data-pane="${t[0]}" type="button">${t[1]}${t[2]!==''?`<span class="ct">${t[2]}</span>`:''}</button>`).join('')}</nav>
-  <section class="pane on" data-pane="overview">${paneOverview(M)}</section>
-  <section class="pane" data-pane="employees">${paneEmployees(M)}</section>
-  <section class="pane" data-pane="clients">${paneClients(M)}</section>
-  <section class="pane" data-pane="third">${paneThird(M)}</section>
-  <section class="pane" data-pane="assets">${paneAssets(M)}</section>
-  <section class="pane" data-pane="infections">${paneInfections(M)}</section>
-  <section class="pane" data-pane="reports">${paneReports(M)}</section></div>`;
+  const d=p.result||{}; const dt=d.data||{};
+  const emp=d.employees||0, usr=d.users||0, tp=d.third_parties||0, tot=d.total||0;
+  const badge=tot>0?`<span class="badge bad">Exposure found</span>`:`<span class="badge ok">No exposure found</span>`;
+  const logo=d.logo?`<img src="${esc(d.logo)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'"/>`:'';
+  return `<div class="res-head">${logo}<h2>${esc(p.query)}</h2>${badge}</div>
+    <div class="kpis">
+      <div class="kpi red"><b>${nf(emp)}</b><span>Employees</span></div>
+      <div class="kpi cyan"><b>${nf(usr)}</b><span>Users / clients</span></div>
+      <div class="kpi amber"><b>${nf(tp)}</b><span>Third parties</span></div>
+      <div class="kpi"><b>${nf(d.totalStealers)}</b><span>Stealers in dataset</span></div>
+    </div>
+    ${d.message?`<div class="msg">${esc(d.message)}</div>`:''}
+    <div class="cols">${urlBox('Employee login URLs','',dt.employees_urls)}${urlBox('Client login URLs','clients',dt.clients_urls)}</div>
+    ${actions()}`;
 }
-
-/* ============================================================
-   IDENTITY RESULTS (email / username / ip)
-   ============================================================ */
-function siteAgg(infs){
-  const m=new Map();
-  infs.forEach(i=>(i.credentials||[]).forEach(c=>{
-    const k=(c.domain||hostOf(c.url)||'unknown').toLowerCase(),e=m.get(k)||{domain:k,count:0,types:new Set(),last:null};
-    e.count++;e.types.add(c.type||'unknown');if(i.dateCompromised&&(!e.last||i.dateCompromised>e.last))e.last=i.dateCompromised;m.set(k,e);
-  }));
-  return [...m.values()].sort((a,b)=>b.count-a.count);
+function renderEmail(p){
+  const d=p.result||{};
+  const list=Array.isArray(d.stealers)?d.stealers:null;
+  let badge='<span class="badge warn">Review result</span>', body='';
+  if(list){ badge=list.length?`<span class="badge bad">Compromised</span>`:`<span class="badge ok">Not found</span>`;
+    body=`<div class="kpis"><div class="kpi red"><b>${nf(list.length)}</b><span>Infections matched</span></div></div>`; }
+  return `<div class="res-head"><h2>${esc(p.query)}</h2>${badge}</div>${body}
+    ${d.message?`<div class="msg">${esc(d.message)}</div>`:''}${actions()}`;
 }
-function siteBox(sites){
-  if(!sites.length)return `<div class="card"><h3>Affected sites<small>0</small></h3><div class="empty-note">No site details were returned.</div></div>`;
-  const row=s=>`<div class="site-row"><span class="d">${esc(s.domain)}${s.last?`<small>last seen ${fmtDate(s.last)}</small>`:''}</span><span class="t">${[...s.types].map(typeBadge).join('')}</span><span class="c">${nf(s.count)} cred.</span></div>`;
-  const first=sites.slice(0,10).map(row).join(''),rest=sites.slice(10).map(row).join('');
-  return `<div class="card" style="margin-bottom:14px"><h3>Affected sites<small>${sites.length} sites</small></h3><div class="list">${first}</div>${rest?`<div class="list-rest" style="display:none">${rest}</div><button class="more" type="button">Show ${sites.length-10} more</button>`:''}</div>`;
-}
-function infectionCard(i,idx){
-  const creds=i.credentials||[],shown=creds.slice(0,50);
-  const rows=shown.map(c=>`<div class="cred"><span class="u">${esc(c.url||c.domain)}</span><span class="l">Account: <b>${esc(c.username||'-')}</b> &nbsp;&middot;&nbsp; Password: <b>&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</b></span>${typeBadge(c.type)}</div>`).join('');
-  const nCred=i.totalCredentials!=null?`${nf(i.totalCredentials)} credentials`:'';
-  return `<details class="inf"${idx===0?' open':''}><summary>Infection #${idx+1}<span class="sm">${fmtDate(i.dateCompromised)}${i.family?' &middot; '+esc(i.family):''}${nCred?' &middot; '+nCred:''}</span></summary>
-    <div class="inf-body"><div class="kvs">${kv('Compromised on',fmtDate(i.dateCompromised))}${kv('Stealer family',i.family)}${kv('Operating system',i.os)}${kv('Computer (masked)',i.computer)}${kv('IP (masked)',i.ip)}${kv('Antivirus',i.antiviruses)}${kv('Corporate services',i.corporateServices)}${kv('User services',i.userServices)}</div>
-    ${rows||(i.totalCredentials==null?'':'<div class="empty-note">No credential details returned for this infection.</div>')}
-    ${creds.length>shown.length?`<div class="empty-note">Showing ${shown.length} of ${nf(i.totalCredentials||creds.length)} credentials.</div>`:''}</div></details>`;
-}
-const KIND_LABEL={email:'Email',username:'Username',ip:'IP / range'};
-function renderIdentity(p){
-  const r=p.result||{},infs=r.infections||[],all=infs.flatMap(i=>i.credentials||[]),sites=siteAgg(infs);
-  const badge=infs.length?`<span class="badge bad">Found in infections</span>`:`<span class="badge ok">Not found</span>`;
-  const by=t=>all.filter(c=>c.type===t).length;
-  const kp=r.limited?`<div class="kpis" style="margin-bottom:14px">${kpi('red',nf(r.totalInfections||infs.length),'Infections matched')}${infs.some(i=>i.corporateServices!=null)?kpi('amber',nf(infs.reduce((a,i)=>a+(i.corporateServices||0),0)),'Corporate services'):''}${infs.some(i=>i.userServices!=null)?kpi('cyan',nf(infs.reduce((a,i)=>a+(i.userServices||0),0)),'User services'):''}</div>`
-    :`<div class="kpis" style="margin-bottom:14px">${kpi('red',nf(r.totalInfections||infs.length),'Infections')}${kpi('amber',nf(all.length),'Credentials')}${kpi('cyan',nf(sites.length),'Sites affected')}${kpi('',nf(by('employee'))+' / '+nf(by('user')),'Employee / user')}</div>`;
-  return `<div class="dh"><div class="grow"><div class="sub">${esc(KIND_LABEL[p.type]||'Identity')}</div><h2>${esc(p.query)}</h2></div>${badge}<div class="actions"><button class="ghost" data-a="json" type="button">JSON</button></div></div>${kp}
-    ${infs.length?`<div class="msg">Found in ${nf(r.totalInfections||infs.length)} infostealer infection(s). Rotate the passwords of the accounts shown, revoke active sessions and enable MFA.</div>`:'<div class="msg good">No infections found for this query in the available data.</div>'}
-    ${r.note?`<div class="msg info">${esc(r.note)}</div>`:''}
-    <div class="privacy">Passwords are never displayed. Usernames, IPs and computer names are masked.</div>
-    ${!r.limited&&infs.length?siteBox(sites):''}${infs.map(infectionCard).join('')}${r.hasMore?`<div class="msg info">More infections exist than are shown here.</div>`:''}`;
-}
-
-/* ============================================================
-   HUNT, PORTFOLIO, WATCHLIST
-   ============================================================ */
-function huntRows(rows,q){q=String(q||'').toLowerCase();return rows.filter(r=>!q||r.domain.toLowerCase().includes(q));}
-function huntCards(rows){
-  if(!rows.length)return '<div class="empty-note">No domains match.</div>';
-  return rows.map(r=>`<div class="hcard"><div class="hh"><span class="dom">${avatar(r.domain)}${esc(r.domain)}</span><span><span class="tagchip">${nf(r.occurrence)} hits</span> <button class="ghost" data-a="open" data-d="${esc(r.domain)}" type="button">Open exposure</button></span></div><div class="us">${r.urls.map(u=>`<div>${tagChip(u.tag)}<span>${esc(u.url)}</span></div>`).join('')}</div></div>`).join('');
-}
-function renderHunt(p){
-  const rows=p.result.rows||[];S.hunt=rows;
-  return `<div class="dh"><div class="grow"><div class="sub">URL keyword</div><h2>${esc(p.query)}</h2></div><span class="badge ${rows.length?'bad':'ok'}">${nf(rows.length)} domains</span><div class="actions"><button class="ghost" data-a="csv-hunt" type="button">Export CSV</button><button class="ghost" data-a="json" type="button">JSON</button></div></div>
-  <div class="msg info">Domains with stolen credentials for URLs that contain this keyword, ranked by occurrences. Use it to check whether your brand or domains appear.${p.result.hasMore?' More results exist than are shown.':''}</div>
-  <div class="filters"><input id="huntQ" placeholder="Filter domains..." autocomplete="off"/></div><div id="huntList">${huntCards(rows)}</div>`;
-}
-function pfSorted(){
-  const P=S.pf;if(!P)return [];const k=P.sort,d=P.dir;
-  return P.rows.slice().sort((a,b)=>{const x=a[k],y=b[k];if(typeof x==='string'||typeof y==='string')return d*String(x||'').localeCompare(String(y||''));return d*((Number(x)||0)-(Number(y)||0));});
-}
-function pfTable(){
-  const P=S.pf,rows=pfSorted(),arrow=k=>P.sort===k?(P.dir>0?' \u25B2':' \u25BC'):'';
-  const th=(k,l)=>`<th data-a="sort" data-k="${k}">${l}${arrow(k)}</th>`;
-  return `<div class="tbw"><table class="tbl"><thead><tr>${th('domain','Domain')}${th('score','Exposure')}${th('employees','Employees')}${th('users','Users')}${th('lastEmployee','Last employee compromise')}</tr></thead><tbody>${rows.map(r=>`<tr class="rowlink" data-a="open" data-d="${esc(r.domain)}"><td><span class="dom">${avatar(r.domain)}${esc(r.domain)}</span></td><td><div class="mini">${levelBadge(r.level)}<div class="bar"><i style="width:${Math.max(r.score?4:0,r.score)}%;background:${(LEVELS[r.level]||LEVELS.none).c}"></i></div><b>${r.score}</b></div></td><td class="num">${nf(r.employees)}</td><td class="num">${nf(r.users)}</td><td class="num">${r.lastEmployee?fmtDate(r.lastEmployee)+' ('+esc(ago(r.lastEmployee))+')':(r.found?'-':'no data')}</td></tr>`).join('')}</tbody></table></div>`;
-}
-function renderPortfolio(p){
-  const rows=p.result.rows||[];S.pf={rows,sort:'score',dir:-1};
-  const exp=rows.filter(r=>r.employees>0||r.users>0).length,hi=rows.filter(r=>r.level==='critical'||r.level==='high').length,emp=rows.reduce((a,r)=>a+r.employees,0);
-  return `<div class="dh"><div class="grow"><div class="sub">Portfolio</div><h2>${nf(rows.length)} domains compared</h2></div><div class="actions"><button class="ghost" data-a="csv-pf" type="button">Export CSV</button><button class="ghost" data-a="addall" type="button">Add all to watchlist</button></div></div>
-  <div class="kpis" style="margin-bottom:14px">${kpi('purple',nf(rows.length),'Domains')}${kpi('amber',nf(exp),'With exposure')}${kpi('red',nf(hi),'Critical or high')}${kpi('cyan',nf(emp),'Employees exposed')}</div>
-  <div class="msg info">Quick ranking based on the exposure summary. Click a row for the full analysis, action plan and reports.</div><div class="card" id="pfBox">${pfTable()}</div>`;
-}
-function renderWatchlist(){
-  const w=getWatch(),h=getHist();
-  if(!w.length){$('out').innerHTML='<div class="locked"><b>Your watchlist is empty.</b>Scan a domain and press Watch, or add one above. Each refresh records a snapshot so you can follow the trend.</div>';return;}
-  $('out').innerHTML=w.map(d=>{
-    const hs=h[d]||[],cur=hs[hs.length-1],prv=hs.length>1?hs[hs.length-2]:null,lv=cur?levelOf(cur.s):'none';
-    return `<div class="wl"><div class="dm">${avatar(d)}${esc(d)}</div>${cur?levelBadge(lv):'<span class="badge lv-none">Not scanned</span>'}${spark(hs.map(x=>x.s))}
-    <div class="nums">${cur?`<span>Score <b>${cur.s}</b>${prv?' ('+delta(cur.s-prv.s)+')':''}</span><span>Employees <b>${nf(cur.e)}</b>${prv?' ('+delta(cur.e-prv.e)+')':''}</span><span>Users <b>${nf(cur.u)}</b>${prv?' ('+delta(cur.u-prv.u)+')':''}</span><span>${esc(ago(cur.t))}</span>`:'<span>No data yet</span>'}</div>
-    <div class="actions"><button class="ghost primary" data-a="open" data-d="${esc(d)}" type="button">Scan</button><button class="ghost" data-a="unwatch" data-d="${esc(d)}" type="button">Remove</button></div></div>`;}).join('');
-}
-
-/* ============================================================
-   MARKDOWN (safe: escape first, no raw HTML, no links)
-   ============================================================ */
-function mdInline(s){
-  s=esc(s);
-  s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
-  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
-  s=s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>');
-  return s;
-}
-function mdToHtml(md){
-  const lines=String(md||'').replace(/\r/g,'').split('\n');let html='',i=0,list=null,para=[];
-  const flushP=()=>{if(para.length){html+='<p>'+mdInline(para.join(' '))+'</p>';para=[];}};
-  const closeL=()=>{if(list){html+='</'+list.replace(/ .*/,'')+'>';list=null;}};
-  const cells=l=>l.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
-  while(i<lines.length){
-    const t=lines[i].trim();
-    if(!t){flushP();closeL();i++;continue;}
-    let m;
-    if((m=/^(#{1,4})\s+(.*)$/.exec(t))){flushP();closeL();const n=m[1].length;html+=`<h${n}>${mdInline(m[2])}</h${n}>`;i++;continue;}
-    if(/^(-{3,}|\*{3,})$/.test(t)){flushP();closeL();html+='<hr/>';i++;continue;}
-    if(t.startsWith('|')&&i+1<lines.length&&/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i+1])){
-      flushP();closeL();const head=cells(t);i+=2;const rows=[];
-      while(i<lines.length&&lines[i].trim().startsWith('|')){rows.push(cells(lines[i]));i++;}
-      html+='<div class="tw"><table><thead><tr>'+head.map(h=>'<th>'+mdInline(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+mdInline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';continue;
-    }
-    if((m=/^[-*]\s+\[( |x|X)\]\s+(.*)$/.exec(t))){flushP();if(list!=='ul class="tk"'){closeL();html+='<ul class="tk">';list='ul class="tk"';}html+='<li>'+mdInline(m[2])+'</li>';i++;continue;}
-    if((m=/^[-*]\s+(.*)$/.exec(t))){flushP();if(list!=='ul'){closeL();html+='<ul>';list='ul';}html+='<li>'+mdInline(m[1])+'</li>';i++;continue;}
-    if((m=/^\d+[.)]\s+(.*)$/.exec(t))){flushP();if(list!=='ol'){closeL();html+='<ol>';list='ol';}html+='<li>'+mdInline(m[1])+'</li>';i++;continue;}
-    closeL();para.push(t);i++;
-  }
-  flushP();closeL();return html;
-}
-
-/* ============================================================
-   EXPORTS: markdown + branded report
-   ============================================================ */
-const AI_TITLES={executive:'Executive brief',technical:'Technical analysis',playbook:'Remediation plan'};
-function reportMd(M,ctx){
-  ctx=ctx||{};const L=LEVELS[M.score.level]||LEVELS.none,I=M.infections,done=new Set(ctx.done||[]);
-  const lines=[`# Infostealer exposure report: ${M.domain}`,'',`Generated: ${new Date().toISOString().slice(0,10)} | Exposure level: **${L.l}** (${M.score.value}/100, heuristic${M.score.partial?', partial data':''})`,'',
-   '## Key numbers','','| Metric | Value |','|---|---|',`| Employees compromised | ${nf(M.counts.employees)} |`,`| Users / clients compromised | ${nf(M.counts.users)} |`,`| Third-party credentials | ${nf(M.counts.thirdParties)} |`,`| Total credentials | ${nf(M.counts.total)} |`];
-  if(I)lines.push(`| Infections in sample | ${nf(I.sampled)} |`,`| Infections last 30 / 90 / 365 days | ${I.recent.d30} / ${I.recent.d90} / ${I.recent.d365} |`,`| Employee session cookies | ${nf(I.cookiesTotal)} |`);
-  lines.push('','## Top employee login URLs','','| URL | Hits | Tag |','|---|---|---|');
-  (M.urls.employees||[]).slice(0,10).forEach(u=>lines.push(`| ${u.url.replace(/\|/g,'%7C')} | ${nf(u.occurrence)} | ${u.tag||''} |`));
-  if(M.thirdPartyDomains.length){lines.push('','## Third-party services','','| Service | Hits |','|---|---|');M.thirdPartyDomains.slice(0,10).forEach(t=>lines.push(`| ${t.domain} | ${nf(t.occurrence)} |`));}
-  if((M.actions||[]).length){lines.push('','## Action plan','');['immediate','short','ongoing'].forEach(p=>{const g=M.actions.filter(a=>a.priority===p);if(g.length){lines.push('### '+PRIO[p].l,'');g.forEach(a=>lines.push(`- [${done.has(a.id)?'x':' '}] ${a.title}${a.evidence?' ('+a.evidence+')':''}`));lines.push('');}});}
-  Object.keys(ctx.ai||{}).forEach(k=>{const a=ctx.ai[k];if(a&&a.md)lines.push('','---','',`## AI analysis: ${AI_TITLES[k]||k} (${a.lang||''})`,'',a.md.replace(/^#\s.*$/m,''));});
-  (ctx.qa||[]).forEach(x=>lines.push('',`**Q: ${x.q}**`,'',x.a));
-  lines.push('','---','Rochacrypt Exposure Radar. Passwords and cookie values are never included. Score is heuristic.');
-  return lines.join('\n');
-}
-function rptRing(v,color,size){
-  const C=2*Math.PI*52,off=C*(1-Math.max(0,Math.min(100,v))/100);
-  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-weight="700" font-size="38" fill="#fff">${v}</text></svg>`;
-}
-function rptBars(items,color){
-  if(!items||!items.length)return '<p class="mu">No data.</p>';
-  const max=Math.max(...items.map(i=>i.count),1);
-  return items.map(i=>`<div class="hb"><div class="hl"><span>${esc(i.name)}</span><b>${nf(i.count)}</b></div><div class="bt"><i style="width:${Math.max(3,Math.round(i.count/max*100))}%;background:${color}"></i></div></div>`).join('');
-}
-function rptTimeline(tl){
-  if(!tl||tl.length<1)return '<p class="mu">No timeline data.</p>';
-  const W=620,H=130,pad=10,n=tl.length,max=Math.max(...tl.map(t=>t.count),1),bw=(W-pad*2)/n;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${tl.map((t,i)=>{const h=Math.max(2,Math.round(t.count/max*(H-34))),x=pad+i*bw;return `<rect x="${(x+1).toFixed(1)}" y="${H-18-h}" width="${Math.max(2,bw-2).toFixed(1)}" height="${h}" rx="2" fill="#ff2e4c"/>`;}).join('')}<text x="${pad}" y="${H-3}" font-size="9" fill="#5b6675" font-family="Fira Code,monospace">${esc(tl[0].month)}</text><text x="${W-pad}" y="${H-3}" text-anchor="end" font-size="9" fill="#5b6675" font-family="Fira Code,monospace">${esc(tl[n-1].month)}</text></svg>`;
-}
-const RPT_CSS=`@page{size:A4;margin:14mm 14mm 16mm;@bottom-left{content:"Rochacrypt \\00B7 Exposure Radar";font:8pt Inter,Arial,sans-serif;color:#8a97a7}@bottom-right{content:counter(page);font:8pt Inter,Arial,sans-serif;color:#8a97a7}}@page :first{@bottom-left{content:""}@bottom-right{content:""}}
-*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:#dfe2e8;color:#151a22;font:13.5px/1.6 Inter,'Segoe UI',Arial,sans-serif}
-.bar{position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;background:#07080b;color:#fff;font:600 13px Inter,Arial,sans-serif}
-.bar button{cursor:pointer;border:0;border-radius:999px;background:#ff2e4c;color:#fff;font:700 13px Inter,Arial,sans-serif;padding:9px 18px}
-.cover{position:relative;width:210mm;height:297mm;margin:14px auto;background:#07080b;color:#eef2f6;overflow:hidden;padding:20mm 18mm 24mm;display:block;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.cover:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,46,76,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,46,76,.09) 1px,transparent 1px);background-size:34px 34px}
-.cover:after{content:"";position:absolute;width:520px;height:520px;right:-160px;top:-140px;border-radius:50%;background:radial-gradient(circle,rgba(255,46,76,.45),transparent 68%)}
-.cover>*{position:relative;z-index:1}
-.cover .logo{height:34px;width:auto;align-self:flex-start}.wm{font:700 22px 'Space Grotesk',Arial,sans-serif}.wm b{color:#ff2e4c}
-.cover .term{margin-top:38mm;font:500 11.5px 'Fira Code',monospace;color:#8a97a7}
-.cover h1{font:700 40px/1.05 'Space Grotesk',Arial,sans-serif;margin:10px 0 6px;letter-spacing:-.8px;color:#fff}
-.cover .dom{font:700 26px 'Space Grotesk',Arial,sans-serif;color:#ff6a80;word-break:break-all;margin-bottom:18px}
-.cover .lvl{display:inline-block;padding:6px 16px;border-radius:999px;font:700 12px 'Fira Code',monospace;letter-spacing:.6px;color:#fff;margin-bottom:22px}
-.cover .meta{position:absolute;left:18mm;right:18mm;bottom:18mm;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
-.cover .meta span{display:block;font:500 9.5px 'Fira Code',monospace;color:#8a97a7;text-transform:uppercase;letter-spacing:.6px}.cover .meta b{font:600 13px Inter,Arial,sans-serif}
-.cover .score{display:flex;align-items:center;gap:18px}.cover .score p{margin:0;color:#8a97a7;font-size:12px;max-width:62mm}
-.cover .foot{position:absolute;left:18mm;right:18mm;bottom:8mm;margin:0;font:500 10px 'Fira Code',monospace;color:#5b6675}
-.sheet{width:210mm;margin:14px auto;background:#fff;padding:16mm 16mm 18mm;box-shadow:0 10px 40px rgba(0,0,0,.2)}
-.sec{break-inside:avoid-page;margin:0 0 22px}.sec.flow{break-inside:auto}
-.tag{font:600 11px 'Fira Code',monospace;color:#ff2e4c;letter-spacing:.8px;text-transform:uppercase;break-after:avoid;page-break-after:avoid}.tag+h2,h2+h3,h3+table,h2+table,h3+div,h2+p,h2+.lead{break-before:avoid}h2,h3{break-after:avoid;page-break-after:avoid}tr{break-inside:avoid}
-h2{font:700 21px 'Space Grotesk',Arial,sans-serif;margin:4px 0 10px;letter-spacing:-.3px;color:#0d1117}
-h3{font:700 14px 'Space Grotesk',Arial,sans-serif;margin:16px 0 6px;color:#0d1117}
-p{margin:7px 0}.mu{color:#5b6675;font-size:12px}
-.lead{border-left:4px solid #ff2e4c;background:#fff5f6;padding:12px 14px;border-radius:0 8px 8px 0;margin:8px 0 12px}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
-.tile{border:1px solid #e5e8ed;border-top:3px solid var(--c,#ff2e4c);border-radius:8px;padding:10px 12px;background:#fafbfc}.tile b{display:block;font:700 22px 'Space Grotesk',Arial,sans-serif;color:var(--c,#ff2e4c);line-height:1.1}.tile span{font:500 9.5px 'Fira Code',monospace;color:#5b6675;text-transform:uppercase;letter-spacing:.4px}
-table{border-collapse:collapse;width:100%;font-size:12px;margin:8px 0}th,td{border:1px solid #e5e8ed;padding:7px 9px;text-align:left;vertical-align:top}th{background:#0d1117;color:#fff;font:600 10.5px 'Fira Code',monospace;letter-spacing:.4px;text-transform:uppercase}tr:nth-child(even) td{background:#fafbfc}
-code{font:11.5px 'Fira Code',monospace;background:#f1f2f4;padding:1px 5px;border-radius:4px;word-break:break-all}
-.pill{display:inline-block;padding:2px 9px;border-radius:999px;font:700 10px 'Fira Code',monospace;color:#fff}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.hb{margin:7px 0}.hl{display:flex;justify-content:space-between;font-size:12px}.hl b{font-family:'Fira Code',monospace;color:#c27800}.bt{height:6px;background:#eceef2;border-radius:6px;overflow:hidden;margin-top:3px}.bt i{display:block;height:100%;border-radius:6px}
-.ai h2{font-size:17px;border-bottom:1px solid #e5e8ed;padding-bottom:5px;margin-top:18px}.ai h2:first-child{margin-top:0}.ai ul,.ai ol{margin:8px 0 8px 20px}.ai .tk{list-style:none;margin-left:0}.ai .tk li:before{content:"\\2610  ";color:#ff2e4c}
-.ck{font:700 14px Arial;color:#ff2e4c}.dn{color:#2ecc71}
-.end{margin-top:18px;padding-top:12px;border-top:2px solid #ff2e4c;font:500 10.5px 'Fira Code',monospace;color:#5b6675;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media print{body{background:#fff}.bar{display:none}.cover{margin:0;box-shadow:none;width:auto;height:254mm;max-height:254mm;overflow:hidden;border-radius:5mm;padding:16mm 14mm 24mm}.cover .meta{left:14mm;right:14mm;bottom:15mm}.cover .foot{left:14mm;right:14mm;bottom:6mm}.sheet{margin:0;box-shadow:none;width:auto;padding:0;break-before:always}}
-@media screen and (max-width:820px){.cover,.sheet{width:auto;margin:10px}.cover{height:auto;min-height:100vh}.tiles{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}}`;
-function reportHtml(M,ctx){
-  ctx=ctx||{};const L=LEVELS[M.score.level]||LEVELS.none,I=M.infections,sc=M.score,done=new Set(ctx.done||[]);
-  const date=new Date().toISOString().slice(0,10);
-  const logo=(ctx.logo&&/^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(ctx.logo))?`<img class="logo" src="${ctx.logo}" alt="rochacrypt"/>`:'<span class="wm">rocha<b>crypt</b></span>';
-  const t=(a,c)=>`<div class="tile" style="--c:${c}"><b>${a[0]}</b><span>${esc(a[1])}</span></div>`;
-  const tbl=(head,rows)=>`<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const lastEmp=(M.overview&&M.overview.lastEmployeeCompromised)||(I&&I.lastEmployeeCompromise)||null;
-  const crit=[...new Set([].concat(M.urls.employees||[],M.assets.filter(a=>a.type==='employee')).filter(x=>CRIT_TAGS.includes(x.tag)).map(x=>x.tag))];
-  const bullets=[];
-  if(M.counts.employees>0)bullets.push(`<b>${nf(M.counts.employees)}</b> employee credential(s) were found in stolen data${lastEmp?`; the most recent compromise was on <b>${fmtDate(lastEmp)}</b> (${esc(ago(lastEmp))})`:''}.`);
-  if(M.counts.users>0)bullets.push(`<b>${nf(M.counts.users)}</b> customer / user credential(s) were found.`);
-  if(I&&I.cookiesTotal>0)bullets.push(`<b>${nf(I.cookiesTotal)}</b> employee session cookie(s) were stolen in the sample, which can bypass MFA.`);
-  if(crit.length)bullets.push(`Sensitive access points exposed: <b>${esc(crit.join(', '))}</b>.`);
-  if(M.counts.thirdParties>0)bullets.push(`<b>${nf(M.counts.thirdParties)}</b> third-party credential(s) tied to external services.`);
-  const summary=M.counts.total===0?`<p>No exposure was found for <b>${esc(M.domain)}</b> in the available data. New infections appear daily, so continuous monitoring is recommended.</p>`
-    :`<div class="lead"><b>${esc(M.domain)}</b> shows a <b style="color:${L.c}">${esc(L.l.toLowerCase())}</b> exposure level (score ${sc.value}/100${sc.partial?', based on partial data':''}).</div><ul>${bullets.map(b=>`<li>${b}</li>`).join('')}</ul>`;
-  const emp=(M.urls.employees||[]).slice(0,10),mx=Math.max(...emp.map(u=>u.occurrence),1);
-  const s=[];
-  s.push(`<div class="sec"><div class="tag">// 01 executive summary</div><h2>Executive summary</h2>${summary}</div>`);
-  s.push(`<div class="sec"><div class="tag">// 02 key numbers</div><h2>Key numbers</h2><div class="tiles">${t([nf(M.counts.employees),'Employees'],'#ff2e4c')}${t([nf(M.counts.users),'Users / clients'],'#00a6d6')}${t([nf(M.counts.thirdParties),'Third parties'],'#c27800')}${t([nf(M.counts.total),'Total credentials'],'#6b4de6')}</div>${I?`<div class="tiles">${t([nf(I.sampled),'Infections in sample'],'#ff2e4c')}${t([I.recent.d30+' / '+I.recent.d90+' / '+I.recent.d365,'Last 30 / 90 / 365 days'],'#c27800')}${t([nf(I.cookiesTotal),'Session cookies'],'#ff6a1a')}${t([nf(I.uniqueEmployeeAccounts),'Employee accounts (sample)'],'#6b4de6')}</div>`:''}</div>`);
-  s.push(`<div class="sec"><div class="tag">// 03 risk score</div><h2>Risk score</h2>${sc.factors.length?tbl(['Factor','Detail','Points'],sc.factors.map(f=>[esc(f.label),esc(f.detail),'+'+esc(f.points)])):'<p>No risk factors detected in the available data.</p>'}<p class="mu">${esc(sc.method)} It is a heuristic by Rochacrypt, not an official rating.</p></div>`);
-  s.push(`<div class="sec"><div class="tag">// 04 access points</div><h2>Exposed employee access points</h2>${emp.length?tbl(['URL','Hits','Tag'],emp.map(u=>[`<code>${esc(u.url)}</code><div class="bt"><i style="width:${Math.max(3,Math.round(u.occurrence/mx*100))}%;background:#ff2e4c"></i></div>`,esc(nf(u.occurrence)),esc(u.tag||'')])):'<p>None found.</p>'}</div>`);
-  if(M.thirdPartyDomains.length)s.push(`<div class="sec"><div class="tag">// 05 third parties</div><h2>Third-party services used from infected machines</h2>${tbl(['Service','Hits','URLs'],M.thirdPartyDomains.slice(0,10).map(x=>[esc(x.domain),esc(nf(x.occurrence)),esc(nf(x.urls))]))}</div>`);
-  if(I)s.push(`<div class="sec"><div class="tag">// 06 infection profile</div><h2>Infection profile</h2><h3>Infections per month (sample of ${nf(I.sampled)})</h3>${rptTimeline(I.timeline)}<div class="cols"><div><h3>Stealer families</h3>${rptBars(I.byFamily,'#ff2e4c')}</div><div><h3>Operating systems</h3>${rptBars(I.byOs,'#00a6d6')}</div></div><div class="cols"><div><h3>Antivirus on infected machines</h3>${rptBars(I.byAv,'#c27800')}</div><div><h3>Services with stolen cookies</h3>${I.cookieDomains.length?rptBars(I.cookieDomains,'#ff6a1a'):'<p class="mu">None in the sample.</p>'}</div></div></div>`);
-  if((M.actions||[]).length)s.push(`<div class="sec flow"><div class="tag">// 07 action plan</div><h2>Action plan</h2>${['immediate','short','ongoing'].map(p=>{const g=M.actions.filter(a=>a.priority===p);return g.length?`<h3><span class="pill" style="background:${PRIO[p].c}">${esc(PRIO[p].l)}</span></h3>${tbl(['','Action','Why','Evidence'],g.map(a=>[done.has(a.id)?'<span class="ck dn">&#10003;</span>':'<span class="ck">&#9744;</span>',`<b>${esc(a.title)}</b>`,esc(a.why),esc(a.evidence)]))}`:'';}).join('')}</div>`);
-  const aiKeys=Object.keys(ctx.ai||{}).filter(k=>ctx.ai[k]&&ctx.ai[k].md);
-  if(aiKeys.length)s.push(`<div class="sec flow"><div class="tag">// 08 ai analysis</div><h2>AI analysis</h2>${aiKeys.map(k=>`<h3>${esc(AI_TITLES[k]||k)} <span class="mu">(${esc(ctx.ai[k].lang||'')})</span></h3><div class="ai">${mdToHtml(ctx.ai[k].md)}</div>`).join('')}<p class="mu">AI-generated from the data in this report; verify before acting.</p></div>`);
-  if((ctx.qa||[]).length)s.push(`<div class="sec flow"><div class="tag">// 09 analyst q&amp;a</div><h2>Questions and answers</h2>${ctx.qa.map(x=>`<h3>${esc(x.q)}</h3><div class="ai">${mdToHtml(x.a)}</div>`).join('')}</div>`);
-  s.push(`<div class="sec"><div class="tag">// methodology</div><h2>Methodology and limitations</h2><ul><li>Findings come from Rochacrypt intelligence on credentials stolen by infostealer malware from infected devices.</li><li>Infection details cover a sample of the most recent infections and may understate real exposure.</li><li>The score is a heuristic computed from the factors shown above.</li><li>Passwords and cookie values are never included. Usernames, IPs and computer names are masked.</li></ul><div class="end"><span>rochacrypt.com &middot; Exposure Radar</span><span>Confidential. For authorised recipients only.</span></div></div>`);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><title>Exposure report - ${esc(M.domain)} | Rochacrypt</title><link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/><style>${RPT_CSS}</style></head><body>
-<div class="bar"><span>Rochacrypt Exposure Radar &middot; ${esc(M.domain)}</span><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
-<section class="cover">${logo}<div class="term">root@rochacrypt:~# ./exposure-report --domain ${esc(M.domain)}</div><h1>Infostealer<br/>Exposure Report</h1><div class="dom">${esc(M.domain)}</div><div><span class="lvl" style="background:${L.c}">${esc(L.l.toUpperCase())} EXPOSURE</span></div><div class="score">${rptRing(sc.value,L.c,118)}<p>Exposure score out of 100. Heuristic by Rochacrypt based on employee exposure, recency, access points, stolen sessions and third parties.</p></div>
-<div class="meta"><div><span>Date</span><b>${esc(date)}</b></div><div><span>Scope</span><b>Domain exposure</b></div><div><span>Classification</span><b>Confidential</b></div></div><div class="foot">rochacrypt.com &middot; cybersecurity intelligence</div></section>
-<main class="sheet">${s.join('')}</main></body></html>`;
-}
-
-/* ---------- file helpers ---------- */
-function download(name,mime,text){const b=new Blob([text],{type:mime}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
-function openBlob(html){const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));const w=window.open(u,'_blank');if(!w)toast('Allow pop-ups to open the report');setTimeout(()=>URL.revokeObjectURL(u),60000);}
-function printHtml(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(_){}setTimeout(()=>f.remove(),2500);};f.srcdoc=html;}
-const rctx=()=>({ai:S.ai,qa:S.qa,done:[...S.done],logo:S.logo});
-const fileStamp=()=>S.model.domain+'-'+new Date().toISOString().slice(0,10);
-function loadLogo(){try{fetch('/logo.png').then(r=>r.ok?r.blob():null).then(b=>{if(!b||!/^image\//.test(b.type))return;const fr=new FileReader();fr.onload=()=>{S.logo=String(fr.result);};fr.readAsDataURL(b);}).catch(()=>{});}catch(_){}}
-
-/* ============================================================
-   AI (streamed NDJSON)
-   ============================================================ */
-async function streamAI(payload,onText){
-  const r=await fetch(API+'?type=report',{method:'POST',headers:hdrs({'Content-Type':'application/json'}),body:JSON.stringify(payload)});
-  const ct=r.headers.get('content-type')||'';
-  if(!r.ok||ct.indexOf('ndjson')<0){if(r.status===401){S.status.locked=true;S.authed=false;updateLock();}const d=await r.json().catch(()=>({}));throw new Error(d.error||'Could not generate the report');}
-  const reader=r.body.getReader(),dec=new TextDecoder();let buf='',md='',err=null;
-  for(;;){
-    const x=await reader.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});let i;
-    while((i=buf.indexOf('\n'))>=0){
-      const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;
-      let o;try{o=JSON.parse(line)}catch(_){continue}
-      if(o.t){md+=o.t;onText(md);}else if(o.error){err=o.error;}
-    }
-  }
-  return {md,err};
-}
-function liveWriter(el){let timer=null,latest='';return{push(md){latest=md;if(timer)return;timer=setTimeout(()=>{timer=null;el.innerHTML=mdToHtml(latest)+'<span class="cursor"></span>';},80);},stop(){if(timer){clearTimeout(timer);timer=null;}}};}
-async function genReport(){
-  if(!S.model||S.busy)return;
-  const out=$('aiOut'),btn=$('aiGo'),st=$('aiSt'),lang=($('rLang')&&$('rLang').value)||'English',kind=S.aiKind;
-  if(!out)return;
-  S.busy=true;out.innerHTML='';btn.disabled=true;st.textContent='Analysing with AI...';
-  let md='',err=null;const w=liveWriter(out);
-  try{const r=await streamAI({domain:S.model.domain,lang,kind},w.push);md=r.md;err=r.err;}catch(e){err=e.message;}
-  w.stop();S.ai[kind]={md,lang};out.innerHTML=mdToHtml(md);
-  if(err)out.insertAdjacentHTML('beforeend','<p class="err">'+esc(err)+'</p>');
-  st.textContent=md?'Ready. Export it below.':'';btn.disabled=false;S.busy=false;
-}
-async function askAI(question){
-  if(!S.model||S.busy)return;
-  const q=String(question||'').trim();if(q.length<3){toast('Write a question first');return;}
-  const out=$('askOut'),btn=$('askGo'),lang=($('rLang')&&$('rLang').value)||'English';
-  S.busy=true;btn.disabled=true;
-  const holder=document.createElement('div');holder.className='card';holder.innerHTML='<div class="q">'+esc(q)+'</div><div class="doc" style="border:none;padding:0;background:none;min-height:0"></div>';
-  out.appendChild(holder);const body=holder.querySelector?holder.querySelector('.doc'):holder;
-  let md='',err=null;const w=liveWriter(body);
-  try{const r=await streamAI({domain:S.model.domain,lang,kind:'ask',question:q},w.push);md=r.md;err=r.err;}catch(e){err=e.message;}
-  w.stop();if(md)S.qa.push({q,a:md});
-  body.innerHTML=mdToHtml(md)+(err?'<p class="err">'+esc(err)+'</p>':'');
-  btn.disabled=false;S.busy=false;if($('askQ'))$('askQ').value='';
-}
-
-/* ============================================================
-   SCANS
-   ============================================================ */
-function loading(steps){
-  const el=$('out');let i=0;
-  const paint=()=>{el.innerHTML='<div class="loading"><div class="spin"></div><div class="steps">'+steps.map((s,k)=>`<div class="stp${k<i?' done':k===i?' now':''}">${esc(s)}</div>`).join('')+'</div></div>';};
-  paint();const t=setInterval(()=>{if(i<steps.length-1){i++;paint();}},1100);
-  return ()=>clearInterval(t);
-}
-function syncUrl(d){try{history.replaceState(null,'',location.pathname+(d?'?d='+encodeURIComponent(d):''));}catch(_){}}
-async function scanDomain(raw){
-  const q=normDomain(raw!==undefined?raw:$('q').value);if(!q)return;
-  $('q').value=q;
-  if(!isDomain(q)){$('out').innerHTML=errHtml('Please enter a valid domain, e.g. example.com');return;}
-  $('go').disabled=true;S.model=null;S.ai={};S.qa=[];S.done=new Set();S.aiKind='executive';
-  const stop=loading(['Collecting the exposure summary','Mapping access points and third parties','Analysing infections','Scoring risk and building the action plan']);
+async function scan(){
+  const q=$('q').value.trim(); if(!q) return;
+  $('go').disabled=true; $('out').innerHTML='<div class="loading"><div class="spin"></div><div>Querying infostealer intelligence...</div></div>';
   try{
-    const d=await api('type=domain&q='+encodeURIComponent(q));
-    S.last=d;S.model=d.result;S.prev=lastSnap(q);stop();
-    $('out').innerHTML=renderDomain(d);
-    addRecent(q);pushSnap(q,S.model);syncUrl(q);
-  }catch(e){stop();$('out').innerHTML=errHtml(e.message);}
+    const r=await fetch(API+'?type='+mode+'&q='+encodeURIComponent(q));
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Request failed');
+    last=d; $('out').innerHTML=mode==='domain'?renderDomain(d):renderEmail(d);
+    $('out').querySelector('pre.raw').textContent=JSON.stringify(d.result,null,2);
+    wire($('out'),d.result);
+  }catch(e){ $('out').innerHTML='<p class="err">'+esc(e.message)+'</p>'; }
   $('go').disabled=false;
 }
-async function scanEmail(){
-  const q=($('qe').value||'').trim();if(!q)return;
-  $('goE').disabled=true;S.model=null;
-  const stop=loading(['Searching infections','Resolving affected sites']);
-  try{const d=await api('type=email&q='+encodeURIComponent(q));S.last=d;stop();$('out').innerHTML=renderIdentity(d);}
-  catch(e){stop();$('out').innerHTML=errHtml(e.message);}
-  $('goE').disabled=false;
-}
-async function scanInvestigate(){
-  const q=($('qi').value||'').trim();if(!q)return;
-  if(!S.status.advanced){$('out').innerHTML=lockedModeCard();return;}
-  $('goI').disabled=true;S.model=null;
-  const stop=loading(S.kind==='keyword'?['Searching URL patterns','Ranking domains']:['Searching infections','Resolving details']);
-  try{const d=await api('type='+S.kind+'&q='+encodeURIComponent(q));S.last=d;stop();$('out').innerHTML=S.kind==='keyword'?renderHunt(d):renderIdentity(d);}
-  catch(e){stop();$('out').innerHTML=errHtml(e.message);}
-  $('goI').disabled=false;
-}
-async function scanPortfolio(){
-  const q=($('qp').value||'').split(/[\s,;]+/).map(normDomain).filter(Boolean).join(',');if(!q)return;
-  if(!S.status.advanced){$('out').innerHTML=lockedModeCard();return;}
-  $('goP').disabled=true;S.model=null;
-  const stop=loading(['Fetching exposure summaries','Ranking domains']);
-  try{const d=await api('type=portfolio&q='+encodeURIComponent(q));S.last=d;stop();$('out').innerHTML=renderPortfolio(d);}
-  catch(e){stop();$('out').innerHTML=errHtml(e.message);}
-  $('goP').disabled=false;
-}
-function openDomain(d){setMode('domain');$('q').value=d;scanDomain(d);}
-async function refreshWatch(){
-  const w=getWatch();if(!w.length){toast('Your watchlist is empty');return;}
-  const btn=$('refW');btn.disabled=true;let n=0;
-  for(const d of w.slice(0,10)){
-    n++;btn.textContent='Refreshing '+n+'/'+Math.min(w.length,10);
-    try{const r=await api('type=domain&q='+encodeURIComponent(d));pushSnap(d,r.result);}catch(e){if(/Too many|access code/i.test(e.message)){toast(e.message);break;}}
-  }
-  btn.textContent='Refresh all';btn.disabled=false;renderWatchlist();toast('Watchlist refreshed');
-}
-
-/* ============================================================
-   EVENTS
-   ============================================================ */
-function openPane(name){const root=$('out');root.querySelectorAll('.rtab').forEach(b=>b.classList.toggle('on',b.dataset.pane===name));root.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===name));}
-function updateProgress(){const M=S.model;if(!M)return;const n=(M.actions||[]).length;if($('prog'))$('prog').style.width=(n?Math.round(S.done.size/n*100):0)+'%';if($('progt'))$('progt').textContent=S.done.size+' of '+n+' done';}
-$('out').addEventListener('click',e=>{
-  const t=e.target.closest('[data-a],.rtab,.more');if(!t)return;
-  if(t.classList.contains('rtab')){openPane(t.dataset.pane);return;}
-  if(t.classList.contains('more')){const r=t.previousElementSibling,open=r.style.display==='none';r.style.display=open?'block':'none';t.textContent=open?'Show less':'Show more';return;}
-  const a=t.dataset.a,root=$('out');
-  if(a==='chk')return;
-  if(a==='open'){openDomain(t.dataset.d);}
-  else if(a==='cpu'){e.stopPropagation&&e.stopPropagation();copyText(t.dataset.v,'Copied');}
-  else if(a==='watch'){if(toggleWatch(t.dataset.d)!==false){const w=isWatched(t.dataset.d);t.classList.toggle('on',w);t.textContent=w?'\u2605 Watching':'\u2606 Watch';}}
-  else if(a==='unwatch'){toggleWatch(t.dataset.d);renderWatchlist();}
-  else if(a==='share'){copyText(location.origin+location.pathname+'?d='+encodeURIComponent(S.model.domain),'Link copied');}
-  else if(a==='json'){download('exposure-'+(S.last&&S.last.query||'data')+'.json','application/json',JSON.stringify(S.last&&S.last.result,null,2));}
-  else if(a==='to-reports'){openPane('reports');}
-  else if(a==='kind'){S.aiKind=t.dataset.kind;root.querySelectorAll('.kind').forEach(b=>b.classList.toggle('on',b.dataset.kind===S.aiKind));const c=S.ai[S.aiKind];$('aiOut').innerHTML=c&&c.md?mdToHtml(c.md):'';$('aiSt').textContent='';}
-  else if(a==='gen'){genReport();}
-  else if(a==='ask'){askAI($('askQ').value);}
-  else if(a==='askchip'){$('askQ').value=t.dataset.q;askAI(t.dataset.q);}
-  else if(a==='open-report'&&S.model){openBlob(reportHtml(S.model,rctx()));}
-  else if(a==='dl-html'&&S.model){download('exposure-report-'+fileStamp()+'.html','text/html',reportHtml(S.model,rctx()));}
-  else if(a==='dl-md'&&S.model){download('exposure-report-'+fileStamp()+'.md','text/markdown',reportMd(S.model,rctx()));}
-  else if(a==='print'&&S.model){printHtml(reportHtml(S.model,rctx()));}
-  else if(a==='copy-md'&&S.model){copyText(reportMd(S.model,rctx()),'Report copied');}
-  else if(a==='sort'&&S.pf){const k=t.dataset.k;if(S.pf.sort===k)S.pf.dir*=-1;else{S.pf.sort=k;S.pf.dir=k==='domain'?1:-1;}$('pfBox').innerHTML=pfTable();}
-  else if(a==='csv-pf'&&S.pf){download('portfolio-'+new Date().toISOString().slice(0,10)+'.csv','text/csv',toCsv(pfSorted(),[['domain',r=>r.domain],['exposure_level',r=>r.level],['score',r=>r.score],['employees',r=>r.employees],['users',r=>r.users],['last_employee_compromise',r=>r.lastEmployee||'']]));}
-  else if(a==='csv-hunt'&&S.hunt){download('keyword-'+(S.last&&S.last.query||'hunt')+'.csv','text/csv',toCsv(S.hunt,[['domain',r=>r.domain],['hits',r=>r.occurrence],['sample_urls',r=>r.urls.map(u=>u.url).join(' | ')]]));}
-  else if(a==='addall'&&S.pf){let n=0;S.pf.rows.forEach(r=>{const w=getWatch();if(!w.includes(r.domain)&&w.length<12){w.unshift(r.domain);ls.set('xr_watch',w);n++;}});updateCounts();toast(n?n+' domain(s) added':'Nothing to add');}
-});
-$('out').addEventListener('change',e=>{
-  const el=e.target;
-  if(el.dataset&&el.dataset.a==='chk'){const id=el.dataset.id;if(el.checked)S.done.add(id);else S.done.delete(id);const row=el.closest?el.closest('.act'):null;if(row&&row.classList)row.classList.toggle('done',el.checked);updateProgress();}
-  else if(el.id==='asT')refreshAssets();
-  else if(el.id==='empS')refreshEmp();
-});
-function refreshAssets(){if(!S.model)return;const r=assetRows(S.model,$('asQ').value,$('asT').value,50);$('asList').innerHTML=r.html;$('asCt').textContent=nf(r.shown)+' of '+nf(r.total)+(S.model.assetsHasMore?'+':'');}
-function refreshEmp(){if(!S.model)return;const l=empFiltered(S.model,$('empQ').value,$('empS').value);$('empList').innerHTML=urlRows(l,{limit:10});$('empCt').textContent=nf(l.length)+' of '+nf(S.model.urls.employees.length);}
-$('out').addEventListener('input',e=>{
-  const id=e.target.id;
-  if(id==='asQ')refreshAssets();
-  else if(id==='empQ')refreshEmp();
-  else if(id==='huntQ'&&S.hunt)$('huntList').innerHTML=huntCards(huntRows(S.hunt,e.target.value));
-});
-$('out').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='askQ'){e.preventDefault();askAI(e.target.value);}});
-$('recent').addEventListener('click',e=>{const t=e.target.closest('[data-a="open"]');if(t)openDomain(t.dataset.d);});
-$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)setMode(b.dataset.mode);});
-$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setKind(b.dataset.kind);$('qi').value='';$('out').innerHTML='';}});
-$('go').addEventListener('click',()=>scanDomain());
-$('goE').addEventListener('click',scanEmail);
-$('goI').addEventListener('click',scanInvestigate);
-$('goP').addEventListener('click',scanPortfolio);
-$('refW').addEventListener('click',refreshWatch);
-$('goW').addEventListener('click',()=>{const d=normDomain($('qw').value);if(!isDomain(d)){toast('Enter a valid domain');return;}const w=getWatch();if(w.includes(d)){toast('Already in your watchlist');return;}if(toggleWatch(d)!==false){$('qw').value='';renderWatchlist();}});
-$('fillW').addEventListener('click',()=>{const w=getWatch();if(!w.length){toast('Your watchlist is empty');return;}$('qp').value=w.join('\n');});
-$('unlock').addEventListener('click',unlock);
-$('code').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
-[['q',()=>scanDomain()],['qe',scanEmail],['qi',scanInvestigate],['qw',()=>$('goW').click()]].forEach(([id,fn])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')fn();}));
-document.addEventListener('keydown',e=>{
-  if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')){e.preventDefault();const el=$(FOCUS[S.mode]);if(el)el.focus();}
-});
-
-/* ---------- init ---------- */
-(async function init(){
-  renderRecent();updateCounts();setKind('username');loadLogo();
-  await loadStatus();
-  try{const d=normDomain(new URLSearchParams(location.search).get('d')||'');if(d&&isDomain(d)){$('q').value=d;scanDomain(d);}}catch(_){}
-})();
+$('go').addEventListener('click',scan);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')scan();});
 </script>
 </body>
 </html>
