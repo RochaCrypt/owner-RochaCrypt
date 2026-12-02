@@ -31,7 +31,7 @@
 const crypto = require('crypto');
 const net = require('net');
 
-const UA = 'rochacrypt-exposure/5.0';
+const UA = 'rochacrypt-exposure/6.0';
 const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const EMAIL_RE = /^(?=.{6,254}$)[^\s@<>"']{1,64}@([a-z0-9-]+\.)+[a-z]{2,63}$/i;
 const USER_RE = /^[^\s<>"'`\\|;@]{3,64}$/;
@@ -39,6 +39,7 @@ const KEYWORD_RE = /^[a-z0-9][a-z0-9._-]{1,38}[a-z0-9]$/i;
 const LANGS = { english: 'English', en: 'English', 'português': 'Brazilian Portuguese', portugues: 'Brazilian Portuguese', pt: 'Brazilian Portuguese', 'español': 'Spanish', espanol: 'Spanish', es: 'Spanish' };
 const KINDS = ['health', 'executive', 'technical', 'playbook', 'ask'];
 const MAX_PORTFOLIO = 25;
+const MAX_INF_ROWS = 300;
 
 /* ---------- config ---------- */
 const env = n => { const v = process.env[n]; return v && String(v).trim() ? String(v).trim() : ''; };
@@ -160,7 +161,6 @@ const PW_FLAG_TEXT = { short: 'too short', common: 'very common password', 'comp
 /* ============================================================
    ACCOUNTS (who leaked, how bad, what to do)
    ============================================================ */
-const PRIO_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
 const priorityOf = sc => (sc >= 75 ? 'critical' : sc >= 55 ? 'high' : sc >= 35 ? 'medium' : 'low');
 const ACTION_TEXT = {
   employee: {
@@ -351,7 +351,7 @@ function aggStealers(list) {
     byFamily: top(fam, 8), byOs: top(os, 6), byAv: top(av, 8), software: top(sw, 12), timeline,
     cookiesTotal, machinesWithCookies, cookieDomains: top(ckDom, 8),
     uniqueEmployeeAccounts: acc.size, employeeAccounts: accounts,
-    list: rows.slice(0, 25)
+    list: rows.slice(0, MAX_INF_ROWS), listTruncated: rows.length > MAX_INF_ROWS
   };
 }
 
